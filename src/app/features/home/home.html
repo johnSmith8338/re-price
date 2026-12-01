@@ -6,11 +6,19 @@
         </button>
         <label class="button import">
             <span>Импорт</span>
-            <input type="file"
-                accept=".reprice,.json,application/json"
-                [disabled]="importing()"
-                (change)="selectImportFile($event)"
-            />
+            @if (fileService.isAndroid) {
+                <input type="file"
+                    accept="*/*"
+                    [disabled]="importing()"
+                    (change)="selectImportFile($event)"
+                />
+            }@else {
+                <input type="file"
+                    accept=".reprice,.json,application/json"
+                    [disabled]="importing()"
+                    (change)="selectImportFile($event)"
+                />
+            }
         </label>
         <a routerLink="/settings">Настройки</a>
 
@@ -75,6 +83,24 @@
                                     Экспорт png
                                 }
                             </button>
+                            @if (fileService.isAndroid) {
+                                <button type="button"
+                                    [disabled]="sharingDocumentId()!==null"
+                                    (click)="shareDocument(document)"
+                                >
+                                    @if (sharingDocumentId()===document.id) {
+                                        Подготовка...
+                                    }@else {
+                                        Поделиться JSON
+                                    }
+                                </button>
+                                <button type="button"
+                                    [disabled]="sharingDocumentId()!==null"
+                                    (click)="shareReport(document)"
+                                >
+                                    Поделиться PNG
+                                </button>
+                            }
                             <button type="button"
                                 [disabled]="deletingId() !== null"
                                 (click)="requestDeleteDocument(document)"

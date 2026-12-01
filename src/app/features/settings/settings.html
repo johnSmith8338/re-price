@@ -1,5 +1,6 @@
 <section class="settings-page">
     <header class="settings-header">
+        <button type="button" (click)="router.navigate(['/'])">Назад</button>
         <h1>Настройки</h1>
         <p>Персональные параметры приложения</p>
     </header>
@@ -161,6 +162,29 @@
                 <p>Тема, формат даты и подтверждения удаления</p>
             </div>
             <button type="button" (click)="resetSettings()">Сбросить</button>
+        </div>
+    </section>
+
+    <section class="settings-section">
+        <h2>О приложении</h2>
+
+        <div class="settings-item">
+            <div>
+                <h3>{{appInfo.name}}</h3>
+                <p>Приложение для переоценки товаров</p>
+            </div>
+        </div>
+        <div class="settings-item">
+            <div>
+                <h3>Версия</h3>
+                <p>{{appInfo.version}}</p>
+            </div>
+        </div>
+        <div class="settings-item">
+            <div>
+                <h3>Платформа</h3>
+                <p>{{appPlatform}}</p>
+            </div>
         </div>
     </section>
 </section>

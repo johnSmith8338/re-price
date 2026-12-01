@@ -11,6 +11,7 @@ import { RepriceNotificationService } from '../../core/services/reprice-notifica
 import { BottomSheet } from '../../shared/components/bottom-sheet/bottom-sheet';
 import { RepriceSettingsService } from '../../core/services/reprice-settings.service';
 import { RepriceDateFormatService } from '../../core/services/reprice-date-format.service';
+import { RepriceFileService } from '../../core/services/reprice-file.service';
 
 type DocumentFilter = 'all' | 'draft' | 'completed';
 
@@ -37,6 +38,7 @@ export class Home {
   private readonly notification = inject(RepriceNotificationService);
   private readonly settingsSvc = inject(RepriceSettingsService);
   private readonly dateFormatSvc = inject(RepriceDateFormatService);
+  readonly fileService = inject(RepriceFileService);
 
   readonly creating = signal(false);
   readonly deletingId = signal<string | null>(null);
@@ -44,6 +46,7 @@ export class Home {
   readonly importing = signal(false);
   readonly importedDocument = signal<RepriceDocument | null>(null);
   readonly exportingReportId = signal<string | null>(null);
+  readonly sharingDocumentId = signal<string | null>(null);
 
   readonly pendingImport = signal<RepriceDocument | null>(null);
   readonly importConflict = signal<RepriceDocument | null>(null);
@@ -229,14 +232,17 @@ export class Home {
     ].join(' ').toLocaleLowerCase('ru-RU');
   }
 
-  exportDocument(document: RepriceDocument) {
+  async exportDocument(document: RepriceDocument) {
     this.closeActions();
 
     try {
-      this.exportSvc.exportDocument(document);
-      this.notification.success('Документ успешно экспортирован');
+      const exported = await this.exportSvc.exportDocument(document);
+
+      if (exported) {
+        this.notification.success('Документ экспортирован');
+      }
     } catch (error) {
-      console.error('Не удалось экспортировать документ', error);
+      console.error('Document export error:', error);
       this.notification.error('Не удалось экспортировать документ');
     }
   }
@@ -386,12 +392,12 @@ export class Home {
 
       const svg = this.svgReportSvc.createSvg(report);
 
-      await this.pngExportSvc.exportSvg(
+      const exported = await this.pngExportSvc.exportSvg(
         svg,
         `reprice_${document.date}.png`
-      );
+      )
 
-      this.notification.success('PNG-отчёт успешно экспортирован');
+      if (exported) this.notification.success('PNG-отчёт подготовлен к передаче');
 
     } catch (error) {
       console.error('Failed to export PNG report:', error);
@@ -410,5 +416,78 @@ export class Home {
 
   closeActions(): void {
     this.expandedActionsId.set(null);
+  }
+
+  async shareDocument(document: RepriceDocument): Promise<void> {
+    this.closeActions();
+
+    if (this.sharingDocumentId()) return;
+
+    this.sharingDocumentId.set(document.id);
+
+    try {
+      const { blob, fileName } =
+        await this.exportSvc.createExportBlob(document);
+
+      const shared = await this.fileService.shareFile(
+        blob,
+        fileName,
+        {
+          title: document.name,
+          text: `Документ переоценки: ${document.name}`,
+          dialogTitle: 'Поделиться документом'
+        }
+      );
+
+      if (shared) {
+        this.notification.success('Документ передан');
+      }
+    } catch (error) {
+      console.error('Document share error:', error);
+      this.notification.error('Не удалось поделиться документом');
+    } finally {
+      this.sharingDocumentId.set(null);
+    }
+  }
+
+  async shareReport(document: RepriceDocument): Promise<void> {
+    this.closeActions();
+
+    if (this.sharingDocumentId()) return;
+
+    this.sharingDocumentId.set(document.id);
+
+    try {
+      const report = this.reportSvc.createReport(document);
+
+      if (report.products.length === 0) {
+        this.notification.warning(
+          'Нет товаров с заполненными ценами для формирования отчёта'
+        );
+        return;
+      }
+
+      const svg = this.svgReportSvc.createSvg(report);
+      const blob = await this.pngExportSvc.createPngBlob(svg);
+
+      const shared = await this.fileService.shareFile(
+        blob,
+        `reprice_${document.date}.png`,
+        {
+          title: `Отчёт переоценки: ${document.name}`,
+          text: `Отчёт переоценки от ${this.formatDate(document.date)}`,
+          dialogTitle: 'Поделиться отчётом'
+        }
+      );
+
+      if (shared) {
+        this.notification.success('Отчёт передан');
+      }
+    } catch (error) {
+      console.error('Report share error:', error);
+      this.notification.error('Не удалось поделиться отчётом');
+    } finally {
+      this.sharingDocumentId.set(null);
+    }
   }
 }

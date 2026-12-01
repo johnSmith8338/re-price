@@ -5,6 +5,9 @@ import { RepriceBackupService } from '../../core/services/reprice-backup.service
 import { RepriceNotificationService } from '../../core/services/reprice-notification.service';
 import { RepriceBackupFile, RepriceRestoreStategy } from '../../core/models/reprice-backup.model';
 import { BottomSheet } from '../../shared/components/bottom-sheet/bottom-sheet';
+import { Capacitor } from '@capacitor/core';
+import { Router } from '@angular/router';
+import { APP_INFO } from '../../core/config/app-info';
 
 @Component({
   selector: 'app-settings',
@@ -17,6 +20,7 @@ export class Settings {
   private readonly settingsSvc = inject(RepriceSettingsService);
   private readonly backupSvc = inject(RepriceBackupService);
   private readonly notification = inject(RepriceNotificationService);
+  readonly router = inject(Router);
 
   readonly settings = this.settingsSvc.settings;
 
@@ -28,6 +32,9 @@ export class Settings {
 
   readonly backupPreviewOpen = signal(false);
   readonly restoreConfirmationOpen = signal(false);
+
+  readonly appInfo = APP_INFO;
+  readonly appPlatform = Capacitor.getPlatform() === 'android' ? 'Android' : 'Web';
 
   readonly backupPreviewSummary = computed(() => {
     const backup = this.backupPreview();
@@ -72,7 +79,7 @@ export class Settings {
       const backup = await this.backupSvc.readBackup(file);
 
       this.backupPreview.set(backup);
-      this, this.restoreStrategy.set('skip-existing');
+      this.restoreStrategy.set('skip-existing');
       this.backupPreviewOpen.set(true);
 
       this.notification.success('Резервная копия успешно проверена');
@@ -146,9 +153,13 @@ export class Settings {
     this.backupInProgress.set(true);
 
     try {
-      const filename = await this.backupSvc.exportBackup();
+      const result = await this.backupSvc.exportBackup();
 
-      this.notification.success(`Резервная копия создана: ${filename}`);
+      if (result.exported) {
+        this.notification.success(
+          `Резервная копия сохранена: ${result.filename}`
+        );
+      }
     } catch (error) {
       console.error('Не удалось создать резервную копию', error);
       this.notification.error('Не удалось создать резервную копию');

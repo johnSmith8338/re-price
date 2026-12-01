@@ -4,6 +4,7 @@ import { RepriceSettingsService } from "./reprice-settings.service";
 import { RepriceBackupFile, RepriceRestorePlan, RepriceRestoreResult, RepriceRestoreStategy } from "../models/reprice-backup.model";
 import { RepriceBackupValidationService } from "./reprice-backup-validation.service";
 import { RepriceDocument } from "../models/reprice-document.model";
+import { RepriceFileService } from "./reprice-file.service";
 
 const BACKUP_FORMAT_VERSION = 1;
 
@@ -15,6 +16,7 @@ export class RepriceBackupService {
     private readonly store = inject(RepriceStore);
     private readonly settingsSvc = inject(RepriceSettingsService);
     private readonly validationSvc = inject(RepriceBackupValidationService);
+    private readonly fileSvc = inject(RepriceFileService);
 
     async createBackup(): Promise<RepriceBackupFile> {
         await this.store.load();
@@ -27,7 +29,10 @@ export class RepriceBackupService {
         }
     }
 
-    async exportBackup(): Promise<string> {
+    async exportBackup(): Promise<{
+        filename: string;
+        exported: boolean;
+    }> {
         const backup = await this.createBackup();
 
         const json = JSON.stringify(backup, null, 2);
@@ -37,21 +42,17 @@ export class RepriceBackupService {
             { type: 'application/json;charset=utf-8' }
         );
 
-        const url = URL.createObjectURL(blob);
         const filename = this.createFilename();
 
-        const link = this.document.createElement('a');
+        const exported = await this.fileSvc.exportFile(
+            blob,
+            filename
+        );
 
-        link.href = url;
-        link.download = filename;
-
-        this.document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        URL.revokeObjectURL(url);
-
-        return filename;
+        return {
+            filename,
+            exported
+        };
     }
 
     private createFilename(): string {
