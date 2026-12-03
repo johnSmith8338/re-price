@@ -1,0 +1,128 @@
+:host {
+    display: block;
+}
+
+.right-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.add {
+    position: fixed;
+    bottom: 38px;
+    right: 16px;
+    inline-size: 52px;
+    block-size: 52px;
+    background-color: var(--primary);
+    color: var(--on-primary);
+}
+
+.content-section {
+    display: grid;
+    gap: 1em;
+
+    h2 {
+        margin-block: 0;
+    }
+}
+
+.filter-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+
+    label {
+        flex-grow: 1;
+    }
+
+    .icon {
+        inline-size: 52px;
+        block-size: 52px;
+    }
+}
+
+.document-list {
+    background-color: var(--surface);
+    border-radius: 16px;
+    padding: 0.75rem;
+}
+
+.empty {
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.document {
+    display: flex;
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+
+    &:not(:last-child) {
+        border-bottom: 1px solid var(--border);
+    }
+
+    a {
+        flex-grow: 1;
+    }
+}
+
+.document-header,
+.document-content {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.document-name {
+    font-weight: 600;
+}
+
+.status {
+    display: block;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 10px;
+
+    &.draft {
+        background-color: var(--danger);
+    }
+
+    &.completed {
+        background-color: var(--success);
+    }
+}
+
+.document-content {
+    padding-inline-start: calc(10px + 0.25rem);
+    justify-content: space-between;
+}
+
+.products-count {
+    color: var(--text-muted);
+}
+
+.document-actions {
+    position: relative;
+}
+
+.document-actions-panel {
+    position: absolute;
+    top: 36px;
+    right: 0;
+    inline-size: 240px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: hsl(from var(--background) h s l / 0.15);
+    backdrop-filter: blur(12px) saturate(1.6);
+    z-index: 1;
+
+    button {
+        padding-inline: 24px;
+        inline-size: 100%;
+        justify-content: left;
+
+        &:not(.warning) {
+            color: var(--text);
+        }
+    }
+}

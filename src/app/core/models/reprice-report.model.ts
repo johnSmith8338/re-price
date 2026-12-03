@@ -3,7 +3,8 @@ import { RepriceProductCalculation, RepriceSummary } from "./reprice-calculation
 export interface RepriceReportProduct {
     id: string;
     name: string;
-    article: string;
+    quantity: number;
+    unit: string;
     oldPrice: number;
     newPrice: number;
     calculation: RepriceProductCalculation;

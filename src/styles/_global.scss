@@ -1,9 +1,56 @@
+body {
+    background-color: var(--background);
+    color: var(--text);
+}
+
+main {
+    max-width: 480px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    padding-block: calc(52px + 32px) 48px;
+}
+
+h2,
+h3,
+h4,
+p {
+    margin-block: 0 1em;
+}
+
+h1 {
+    font-size: 0.875rem;
+    font-weight: 400;
+    margin-block: 0;
+}
+
+h2 {
+    font-size: 1.375rem;
+    font-weight: 600;
+}
+
+p {
+    text-wrap: balance;
+}
+
+span[iconName],
+.icon {
+    inline-size: 24px;
+    block-size: 24px;
+}
+
 .button {
     display: grid;
     place-items: center;
-    padding-inline: 24px;
-    padding-block: 12px;
     position: relative;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    block-size: 52px;
+    border-radius: 52px;
+    corner-shape: squircle;
+    padding-inline: 24px;
     cursor: pointer;
 
     &.import {
@@ -23,4 +70,71 @@
         opacity: 0.8;
         cursor: default;
     }
+
+    &.icon {
+        block-size: 36px;
+        inline-size: 36px;
+        background-color: var(--primary-soft);
+        color: var(--text);
+        padding-inline: 0;
+    }
+
+    &.opaque {
+        background-color: transparent;
+    }
+
+    &.warning {
+        color: var(--danger);
+    }
+
+    &.cancel {
+        color: var(--text);
+    }
+
+    &.secondary {
+        background-color: var(--surface-secondary);
+    }
+
+    &.primary {
+        background-color: var(--primary);
+    }
+}
+
+.input {
+    display: grid;
+    gap: 2px;
+
+    span {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    input {
+        block-size: 52px;
+        border-radius: 52px;
+        corner-shape: squircle;
+    }
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: 1rem;
+    background-color: var(--overlay);
+    backdrop-filter: blur(12px) saturate(1.6);
+}
+
+.dialog {
+    background-color: var(--surface);
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+}
+
+.dialog-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
 }

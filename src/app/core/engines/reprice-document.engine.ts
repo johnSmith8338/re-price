@@ -48,6 +48,8 @@ export class RepriceDocumentEngine {
             id: crypto.randomUUID(),
             name: '',
             article: '',
+            quantity: null,
+            unit: '',
             oldPrice: null,
             newPrice: null,
             sortOrder: document.products.length

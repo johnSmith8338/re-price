@@ -9,8 +9,15 @@
     </main>
 }@else if (document(); as doc) {
     <main class="editor">
+        <app-header>
+            <span left>asd</span>
+        </app-header>
         <header class="editor-header">
-            <button type="button" (click)="router.navigate(['/'])">Назад</button>
+            <button type="button"
+                [disabled]="saving()"
+                (click)="router.navigate(['/'])">
+                Назад
+            </button>
             <h1>{{doc.status==='draft'?'Редактирование':'Просмотр'}}</h1>
             <span class="save-status">
                 @if (saving()) {
@@ -68,7 +75,7 @@
                         <h3>Товар {{$index + 1}}</h3>
                         @if (!isReadOnly) {
                             <button type="button"
-                            [disabled]="saving()"
+                                [disabled]="saving()"
                                 (click)="requestDeleteProduct(product.id)"
                             >
                                 Удалить
@@ -99,9 +106,36 @@
                         />
                     </label>
 
+                    <div class="quantity-fields">
+                        <label>
+                            Остаток
+                            <input type="number"
+                                min="0"
+                                step="any"
+                                [value]="product.quantity ?? ''"
+                                [disabled]="isReadOnly"
+                                [class.invalid]="!!fieldError(product.id + '.quantity')"
+                                placeholder="Введите количество"
+                                (change)="updateProductQuantity(product.id, $event)"
+                            />
+                            @if (fieldError(product.id + '.quantity'); as message) {
+                                <span class="field-error">{{message}}</span>
+                            }
+                        </label>
+                        <label>
+                            Единица измерения
+                            <input type="text"
+                                [value]="product.unit"
+                                [disabled]="isReadOnly"
+                                placeholder="кг/шт"
+                                (change)="updateProductUnit(product.id, $event)"
+                            />
+                        </label>
+                    </div>
+
                     <div class="price-fields">
                         <label>
-                            Старая цена, $
+                            Старая цена, ₴
                             <input type="number"
                                 min="0"
                                 step="0.01"
@@ -116,7 +150,7 @@
                             }
                         </label>
                         <label>
-                            Новая цена, $
+                            Новая цена, ₴
                             <input type="number"
                                 min="0"
                                 step="0.01"
@@ -286,6 +320,37 @@
 
                         <div class="dialog-actions">
                             <button type="button" (click)="closeValidationDialog()">Закрыть</button>
+                        </div>
+                    </section>
+                </div>
+            }
+
+            @if (exitDialogOpen()) {
+                <div class="backdrop">
+                    <section
+                        class="dialog"
+                        role="alertdialog"
+                        aria-modal="true"
+                        aria-labelledby="exit-dialog-title"
+                        aria-describedby="exit-dialog-description"
+                    >
+                        <h2 id="exit-dialog-title">В документе есть ошибки</h2>
+
+                        <p id="exit-dialog-description">
+                            Не все поля заполнены или заполнены некорректно.
+                            Товары с ошибками не попадут в PNG-отчёт.
+
+                            Всё равно выйти из документа?
+                        </p>
+
+                        <div class="dialog-actions">
+                            <button type="button" (click)="cancelExit()">
+                                Нет, проверить
+                            </button>
+
+                            <button type="button" (click)="confirmExit()">
+                                Да, выйти
+                            </button>
                         </div>
                     </section>
                 </div>

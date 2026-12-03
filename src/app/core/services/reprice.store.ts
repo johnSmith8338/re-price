@@ -32,8 +32,21 @@ export class RepriceStore {
         this.error.set(null);
 
         this.loadPromise = this.storage.getAll()
-            .then(documents => {
-                this._documents.set(this.sortDocuments(documents));
+            .then(async documents => {
+                const normalizedDocuments = documents.map(document =>
+                    this.normalizeDocument(document)
+                );
+
+                // Сохраняем только документы, в которых были изменения.
+                const changedDocuments = normalizedDocuments.filter(
+                    (document, index) => document !== documents[index]
+                );
+
+                if (changedDocuments.length > 0) {
+                    await this.storage.saveMany(changedDocuments);
+                }
+
+                this._documents.set(this.sortDocuments(normalizedDocuments));
                 this.loaded = true;
             })
             .catch(error => {
@@ -43,7 +56,7 @@ export class RepriceStore {
             .finally(() => {
                 this.loading.set(false);
                 this.loadPromise = null;
-            })
+            });
 
         return this.loadPromise;
     }
@@ -181,19 +194,28 @@ export class RepriceStore {
 
     async importDocument(document: RepriceDocument): Promise<RepriceDocument> {
         await this.load();
-        await this.saveDocument(document);
+        const normalizedDocument = this.normalizeDocument(document);
+        await this.saveDocument(normalizedDocument);
 
-        return document;
+        return normalizedDocument;
     }
 
-    async importDocuments(documents: RepriceDocument[], replaceExisting: boolean): Promise<void> {
+    async importDocuments(
+        documents: RepriceDocument[],
+        replaceExisting: boolean
+    ): Promise<void> {
         await this.load();
+
+        const normalizedDocuments = documents.map(document =>
+            this.normalizeDocument(document)
+        );
 
         const currentDocuments = this.documents();
         const currentIds = new Set(currentDocuments.map(document => document.id));
+
         const documentsToImport = replaceExisting
-            ? documents
-            : documents.filter(document => !currentIds.has(document.id))
+            ? normalizedDocuments
+            : normalizedDocuments.filter(document => !currentIds.has(document.id));
 
         if (documentsToImport.length === 0) return;
 
@@ -204,12 +226,43 @@ export class RepriceStore {
         this._documents.update(current => {
             const remaining = current.filter(
                 document => !importedIds.has(document.id)
-            )
+            );
 
             return this.sortDocuments([
                 ...remaining,
                 ...documentsToImport
-            ])
-        })
+            ]);
+        });
+    }
+
+    private normalizeDocument(document: RepriceDocument): RepriceDocument {
+        let changed = false;
+
+        const products = document.products.map(product => {
+            const quantity = product.quantity === undefined
+                ? null
+                : product.quantity;
+
+            const unit = typeof product.unit === 'string'
+                ? product.unit
+                : '';
+
+            if (
+                product.quantity !== quantity ||
+                product.unit !== unit
+            ) {
+                changed = true;
+            }
+
+            return {
+                ...product,
+                quantity,
+                unit
+            };
+        });
+
+        return changed
+            ? { ...document, products }
+            : document;
     }
 }

@@ -12,6 +12,8 @@ import { BottomSheet } from '../../shared/components/bottom-sheet/bottom-sheet';
 import { RepriceSettingsService } from '../../core/services/reprice-settings.service';
 import { RepriceDateFormatService } from '../../core/services/reprice-date-format.service';
 import { RepriceFileService } from '../../core/services/reprice-file.service';
+import { Header } from '../../shared/components/header/header';
+import { SvgIcon } from '../../shared/directives/svg-icon';
 
 type DocumentFilter = 'all' | 'draft' | 'completed';
 
@@ -22,6 +24,8 @@ type DocumentSort = 'updated-desc' | 'updated-asc' | 'name-asc' | 'products-desc
   imports: [
     BottomSheet,
     RouterLink,
+    Header,
+    SvgIcon
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
@@ -214,7 +218,7 @@ export class Home {
   }
 
   getStatusLabel(status: RepriceDocument['status']): string {
-    return status === 'draft' ? 'Черновик' : 'Завершен';
+    return status === 'draft' ? 'draft' : 'completed';
   }
 
   private getSearchableDate(value: string): string {

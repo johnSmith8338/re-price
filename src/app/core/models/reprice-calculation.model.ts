@@ -1,6 +1,8 @@
 export type PriceChangeType = 'increase' | 'decrease' | 'unchanged';
 
 export interface RepriceProductCalculation {
+    oldTotal: number;
+    newTotal: number;
     difference: number;
     percentage: number | null;
     changeType: PriceChangeType;

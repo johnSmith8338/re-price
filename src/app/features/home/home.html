@@ -1,11 +1,13 @@
-<main>
-    <header>
-        <h1>RePrice</h1>
-        <button type="button" [disabled]="creating()" (click)="createDocument()">
-            {{creating() ? 'Создание...' : 'Создать документ'}}
-        </button>
-        <label class="button import">
-            <span>Импорт</span>
+<app-header>
+    <div left></div>
+    @if (importing()) {
+        <h1>Проверка файла...</h1>
+    }@else {
+        <h1 title>RePrice</h1>
+    }
+    <div right class="right-buttons">
+        <label class="button import icon">
+            <span iconName="import"></span>
             @if (fileService.isAndroid) {
                 <input type="file"
                     accept="*/*"
@@ -20,98 +22,116 @@
                 />
             }
         </label>
-        <a routerLink="/settings">Настройки</a>
+        <a routerLink="/settings" class="button icon">
+            <span iconName="settings"></span>
+        </a>
+    </div>
+</app-header>
 
-        @if (importing()) {
-            <p>Проверка файла</p>
-        }
-    </header>
-
+<main>
+    <button type="button" class="button icon add"
+        [disabled]="creating()" 
+        (click)="createDocument()">
+        <span iconName="add"></span>
+    </button>
     @if (store.error()) {
         <p role="alert">Ошибка: {{store.error()}}</p>
     }
 
-    <section>
+    <section class="content-section">
         <h2>Документы</h2>
 
-        <label>
-            Поиск
-            <input type="search"
-                placeholder="Название или дата..."
-                [value]="searchQuery()"
-                (input)="searchQuery.set($any($event.target).value)"
-            />
-        </label>
-        <button type="button" (click)="openFilters()">
-            Фильтры
-            @if (activeFiltersCount()>0) {
-                ({{activeFiltersCount()}})
-            }
-        </button>
-
-        @if (store.documents().length===0) {
-            <p>Документов пока нет</p>
-        }@else if (filterDocuments().length===0) {
-            <p>Документы не найдены</p>
-        }@else {
-            @for (document of filterDocuments(); track document.id) {
-                <article>
-                    <button type="button" (click)="openDocument(document.id)">
-                        <h3>{{document.name}}</h3>
-                        <p>дата переоценки: {{formatDate(document.date)}}</p>
-                        <p>товаров: {{document.products.length}}</p>
-                        <p>статус: {{getStatusLabel(document.status)}}</p>
-                    </button>
-                    <div class="document-actions">
-                        <button type="button"
-                            [attr.aria-expanded]="expandedActionsId()===document.id"
-                            [attr.aria-controls]="'actions-' + document.id"
-                            (click)="toggleActions(document.id)"
-                        >
-                            {{expandedActionsId()===document.id?'Закрыть':'Действия'}}
-                        </button>
-                    </div>
-                    @if (expandedActionsId()===document.id) {
-                        <div class="document-actions-panel" [id]="'actions-' + document.id">
-                            <button type="button" (click)="exportDocument(document)">Экпорт json</button>
-                            <button type="button" 
-                                [disabled]="!!exportingReportId()"
-                                (click)="exportReport(document)">
-                                @if (exportingReportId()===document.id) {
-                                    Формирование...
-                                }@else {
-                                    Экспорт png
-                                }
-                            </button>
-                            @if (fileService.isAndroid) {
-                                <button type="button"
-                                    [disabled]="sharingDocumentId()!==null"
-                                    (click)="shareDocument(document)"
-                                >
-                                    @if (sharingDocumentId()===document.id) {
-                                        Подготовка...
-                                    }@else {
-                                        Поделиться JSON
-                                    }
-                                </button>
-                                <button type="button"
-                                    [disabled]="sharingDocumentId()!==null"
-                                    (click)="shareReport(document)"
-                                >
-                                    Поделиться PNG
-                                </button>
-                            }
-                            <button type="button"
-                                [disabled]="deletingId() !== null"
-                                (click)="requestDeleteDocument(document)"
-                            >
-                                {{deletingId()===document.id ? 'Удаление...' : 'Удалить'}}
-                            </button>
-                        </div>
+        @if (store.documents().length!==0) {
+            <div class="filter-wrapper">
+                <label class="input">
+                    <span>Поиск</span>
+                    <input type="search"
+                        placeholder="Название или дата..."
+                        [value]="searchQuery()"
+                        (input)="searchQuery.set($any($event.target).value)"
+                    />
+                </label>
+                <button type="button" class="button icon" (click)="openFilters()">
+                    <span iconName="filter"></span>
+                    @if (activeFiltersCount()>0) {
+                        ({{activeFiltersCount()}})
                     }
-                </article>
-            }
+                </button>
+            </div>
         }
+
+        <div class="document-list">
+            @if (store.documents().length===0) {
+                <p class="empty">Документов пока нет</p>
+            }@else if (filterDocuments().length===0) {
+                <p class="empty">Документы не найдены</p>
+            }@else {
+                @for (document of filterDocuments(); track document.id) {
+                    <article class="document">
+                        <a (click)="openDocument(document.id)">
+                            <span class="document-header">
+                                <span [class]="getStatusLabel(document.status) + ' status'"></span>
+                                <span class="document-name">{{document.name}}</span>
+                            </span>
+                            <span class="document-content">
+                                <span class="document-date">{{formatDate(document.date)}}</span>
+                                <span class="products-count">товаров: {{document.products.length}}</span>
+                            </span>
+                        </a>
+                        <div class="document-actions">
+                            <button type="button" class="button icon opaque"
+                                [attr.aria-expanded]="expandedActionsId()===document.id"
+                                [attr.aria-controls]="'actions-' + document.id"
+                                (click)="toggleActions(document.id)"
+                            >
+                                <span class="icon" [iconName]="expandedActionsId()===document.id?'close':'action-menu'"></span>
+                            </button>
+                            @if (expandedActionsId()===document.id) {
+                                <div class="document-actions-panel" [id]="'actions-' + document.id">
+                                    <button type="button"  class="button opaque" 
+                                        (click)="exportDocument(document)">
+                                        Экпорт json
+                                    </button>
+                                    <button type="button" class="button opaque"
+                                        [disabled]="!!exportingReportId()"
+                                        (click)="exportReport(document)">
+                                        @if (exportingReportId()===document.id) {
+                                            Формирование...
+                                        }@else {
+                                            Экспорт png
+                                        }
+                                    </button>
+                                    @if (fileService.isAndroid) {
+                                        <button type="button" class="button opaque"
+                                            [disabled]="sharingDocumentId()!==null"
+                                            (click)="shareDocument(document)"
+                                        >
+                                            @if (sharingDocumentId()===document.id) {
+                                                Подготовка...
+                                            }@else {
+                                                Поделиться JSON
+                                            }
+                                        </button>
+                                        <button type="button" class="button opaque"
+                                            [disabled]="sharingDocumentId()!==null"
+                                            (click)="shareReport(document)"
+                                        >
+                                            Поделиться PNG
+                                        </button>
+                                    }
+                                    <button type="button" class="button opaque warning"
+                                        [disabled]="deletingId() !== null"
+                                        (click)="requestDeleteDocument(document)"
+                                    >
+                                        {{deletingId()===document.id ? 'Удаление...' : 'Удалить'}}
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </article>
+                }
+            }
+        </div>
     </section>
 
     @if (deleteDialogOpen()) {
@@ -121,13 +141,19 @@
                 aria-labelledby="delete-document-dialog-title"
                 aria-describedby="delete-document-dialog-description"
             >
-                <h2 id="delete-document-dialog-title">Удалить документ?</h2>
+                <h3 id="delete-document-dialog-title">Удалить документ?</h3>
                 @if (documentToDelete(); as document) {
-                    <p id="delete-document-dialog-description">Документ «{{document.name}}» будет удален вмести со всеми товарами. Это действие нельзя отменить.</p>
+                    <p id="delete-document-dialog-description">Документ <b>«{{document.name}}»</b> будет удален вмести со всеми товарами. Это действие нельзя отменить.</p>
                 }
                 <div class="dialog-actions">
-                    <button type="button" (click)="cancelDeleteDocument()">Отмена</button>
-                    <button type="button" (click)="confirmDeleteDocument()">Удалить</button>
+                    <button type="button" class="button opaque cancel"
+                        (click)="cancelDeleteDocument()">
+                        Отмена
+                    </button>
+                    <button type="button" class="button warning secondary"
+                        (click)="confirmDeleteDocument()">
+                        Удалить
+                    </button>
                 </div>
             </section>
         </div>
@@ -140,7 +166,7 @@
                 aria-labelledby="outdated-import-title"
                 aria-describedby="outdated-import-description"
             >
-                <h2 id="outdated-import-title">Импорт более старой версии</h2>
+                <h3 id="outdated-import-title">Импорт более старой версии</h3>
                 <p id="outdated-import-description">Импортируемая версия документа «{{pendingImport()?.revision}}» старее текущей {{importConflict()?.revision}}</p>
                 <p>Обновление может привести к потере более новых изменений. Продолжить?</p>
 
@@ -165,7 +191,7 @@
                     aria-labelledby="import-conflict-title"
                     aria-describedby="import-conflict-description"
                 >
-                    <h2 id="import-conflict-title">Документ уже существует</h2>
+                    <h3 id="import-conflict-title">Документ уже существует</h3>
                     <p id="import-conflict-description">Документ с таким идентификатором уже есть в приложении</p>
                     <div class="import-document-info">
                         <h3>Текущий документ</h3>

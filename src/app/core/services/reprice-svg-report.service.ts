@@ -5,6 +5,7 @@ import { RepriceReport } from "../models/reprice-report.model";
     providedIn: 'root'
 })
 export class RepriceSvgReportService {
+
     createSvg(report: RepriceReport): string {
         const width = 1000;
         const padding = 48;
@@ -15,24 +16,20 @@ export class RepriceSvgReportService {
         const footerHeight = 72;
 
         const lineHeight = 22;
-        const fontSize = 17;
+        const fontSize = 15;
 
         // Подготавливаем строки таблицы с переносами
         const rowLayouts = report.products.map(product => {
-            const nameLines = this.wrapText(product.name, 43);
-            const articleLines = this.wrapText(product.article || '—', 13);
-
-            const maxLines = Math.max(nameLines.length, articleLines.length);
+            const nameLines = this.wrapText(product.name, 30);
 
             const rowHeight = Math.max(
                 baseRowHeight,
-                maxLines * lineHeight + 24
+                nameLines.length * lineHeight + 24
             );
 
             return {
                 product,
                 nameLines,
-                articleLines,
                 rowHeight
             };
         });
@@ -60,12 +57,10 @@ export class RepriceSvgReportService {
             const y = currentY;
             currentY += row.rowHeight;
 
-            const textBlockHeight = Math.max(
-                row.nameLines.length,
-                row.articleLines.length
-            ) * lineHeight;
+            const textBlockHeight = row.nameLines.length * lineHeight;
 
-            const textStartY = y + (row.rowHeight - textBlockHeight) / 2 + fontSize;
+            const textStartY =
+                y + (row.rowHeight - textBlockHeight) / 2 + fontSize;
 
             const nameText = this.renderMultilineText(
                 padding + 12,
@@ -74,14 +69,12 @@ export class RepriceSvgReportService {
                 lineHeight
             );
 
-            const articleText = this.renderMultilineText(
-                500,
-                textStartY,
-                row.articleLines,
-                lineHeight
-            );
-
             const priceY = y + row.rowHeight / 2 + 6;
+
+            const quantity = this.formatQuantity(
+                row.product.quantity,
+                row.product.unit
+            );
 
             return `
             <g>
@@ -95,14 +88,24 @@ export class RepriceSvgReportService {
 
                 ${nameText}
 
-                ${articleText}
+                <text x="365" y="${priceY}" text-anchor="end">
+                    ${this.escapeXml(quantity)}
+                </text>
 
-                <text x="650" y="${priceY}" text-anchor="end">
+                <text x="475" y="${priceY}" text-anchor="end">
                     ${this.formatPrice(row.product.oldPrice)}
                 </text>
 
-                <text x="790" y="${priceY}" text-anchor="end">
+                <text x="585" y="${priceY}" text-anchor="end">
                     ${this.formatPrice(row.product.newPrice)}
+                </text>
+
+                <text x="700" y="${priceY}" text-anchor="end">
+                    ${this.formatPrice(row.product.calculation.oldTotal)}
+                </text>
+
+                <text x="815" y="${priceY}" text-anchor="end">
+                    ${this.formatPrice(row.product.calculation.newTotal)}
                 </text>
 
                 <text
@@ -172,12 +175,20 @@ export class RepriceSvgReportService {
                     fill="#F3F4F6"
                 />
 
-                <g font-size="15" font-weight="600" fill="#4B5563">
+                <g font-size="12" font-weight="600" fill="#4B5563">
                     <text x="${padding + 12}" y="${tableY + 34}">ТОВАР</text>
-                    <text x="500" y="${tableY + 34}">АРТИКУЛ</text>
-                    <text x="650" y="${tableY + 34}" text-anchor="end">СТАРАЯ</text>
-                    <text x="790" y="${tableY + 34}" text-anchor="end">НОВАЯ</text>
-                    <text x="${width - padding - 12}" y="${tableY + 34}" text-anchor="end">РАЗНИЦА</text>
+                    <text x="365" y="${tableY + 34}" text-anchor="end">КОЛ-ВО</text>
+                    <text x="475" y="${tableY + 34}" text-anchor="end">СТАРАЯ ЦЕНА</text>
+                    <text x="585" y="${tableY + 34}" text-anchor="end">НОВАЯ ЦЕНА</text>
+                    <text x="700" y="${tableY + 34}" text-anchor="end">СТАРАЯ СУММА</text>
+                    <text x="815" y="${tableY + 34}" text-anchor="end">НОВАЯ СУММА</text>
+                    <text
+                        x="${width - padding - 12}"
+                        y="${tableY + 34}"
+                        text-anchor="end"
+                    >
+                        РАЗНИЦА
+                    </text>
                 </g>
 
                 <!-- Строки товаров -->
@@ -199,6 +210,15 @@ export class RepriceSvgReportService {
         </svg>
     `;
     }
+
+    private formatQuantity(quantity: number, unit: string): string {
+        const formatted = new Intl.NumberFormat('ru-RU', {
+            maximumFractionDigits: 3
+        }).format(quantity);
+
+        return unit ? `${formatted} ${unit}` : formatted;
+    }
+
 
     /**
      * Разбивает текст на строки заданной максимальной длины.

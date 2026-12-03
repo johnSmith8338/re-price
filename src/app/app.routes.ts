@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { documentEditorCanDeactivate } from './features/document-editor/document-editor.guard';
 
 export const routes: Routes = [
     {
@@ -11,13 +12,15 @@ export const routes: Routes = [
         path: 'documents/new',
         title: 'Новая переоценка',
         loadComponent: () => import('./features/document-editor/document-editor')
-            .then(m => m.DocumentEditor)
+            .then(m => m.DocumentEditor),
+        canDeactivate: [documentEditorCanDeactivate]
     },
     {
         path: 'documents/:id',
         title: 'Переоценка',
         loadComponent: () => import('./features/document-editor/document-editor')
-            .then(m => m.DocumentEditor)
+            .then(m => m.DocumentEditor),
+        canDeactivate: [documentEditorCanDeactivate]
     },
     {
         path: 'settings',

@@ -15,17 +15,22 @@ export class RepriceReportService {
             .filter(product => this.calculationEngine.isCalculableProduct(product))
             .map(product => {
                 const calculation = this.calculationEngine.calculateProduct(product);
-                if (!calculation) throw new Error(`Не удалось расчитать товар ${product.name}`);
+
+                if (!calculation) {
+                    throw new Error(`Не удалось рассчитать товар ${product.name}`);
+                }
 
                 return {
                     id: product.id,
                     name: product.name.trim(),
                     article: product.article.trim(),
+                    quantity: product.quantity,
+                    unit: product.unit.trim(),
                     oldPrice: product.oldPrice,
                     newPrice: product.newPrice,
                     calculation
-                }
-            })
+                };
+            });
 
         const summary = this.calculationEngine.calculateSummary(document.products);
 
@@ -34,6 +39,6 @@ export class RepriceReportService {
             date: document.date,
             products,
             summary
-        }
+        };
     }
 }

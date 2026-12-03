@@ -6,10 +6,11 @@ import { RepriceProduct } from '../../core/models/reprice-product.model';
 import { RepriceCalculationEngine } from '../../core/engines/reprice-calculation.engine';
 import { RepriceNotificationService } from '../../core/services/reprice-notification.service';
 import { RepriceSettingsService } from '../../core/services/reprice-settings.service';
+import { Header } from '../../shared/components/header/header';
 
 @Component({
   selector: 'app-document-editor',
-  imports: [],
+  imports: [Header],
   templateUrl: './document-editor.html',
   styleUrl: './document-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,10 +35,14 @@ export class DocumentEditor {
   readonly deleteDialogOpen = signal(false);
   readonly productToDelete = signal<string | null>(null);
   readonly validationDialogOpen = signal(false);
+  readonly exitDialogOpen = signal(false);
+  readonly exitErrors = signal<Record<string, string>>({});
 
   private operationQueue: Promise<void> = Promise.resolve();
 
   private validationAttempted = false;
+
+  private exitResolver: ((allowed: boolean) => void) | null = null;
 
   readonly summary = computed(() => {
     const document = this.document();
@@ -240,12 +245,45 @@ export class DocumentEditor {
     return price === null ? '' : (price / 100).toFixed(2);
   }
 
-  private updateProduct(productId: string, update: Partial<Pick<RepriceProduct, 'name' | 'article' | 'oldPrice' | 'newPrice'>>) {
+  private updateProduct(
+    productId: string,
+    update: Partial<Pick<
+      RepriceProduct, 'name' | 'article' | 'quantity' | 'unit' | 'oldPrice' | 'newPrice'
+    >>
+  ) {
     this.enqueueOperation(document => this.store.updateProduct(
       document.id,
       productId,
       update
     ))
+  }
+
+  updateProductQuantity(productId: string, event: Event): void {
+    const rawValue = this.getInputValue(event).trim();
+
+    if (!rawValue) {
+      this.updateProduct(productId, { quantity: null });
+      return;
+    }
+
+    const quantity = Number(rawValue);
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      this.fieldErrors.update(errors => ({
+        ...errors,
+        [`${productId}.quantity`]: 'Количество должно быть больше нуля'
+      }));
+      return;
+    }
+
+    this.clearFieldError(`${productId}.quantity`);
+    this.updateProduct(productId, { quantity });
+  }
+
+  updateProductUnit(productId: string, event: Event): void {
+    const unit = this.getInputValue(event).trim();
+
+    this.updateProduct(productId, { unit });
   }
 
   private enqueueOperation(
@@ -320,11 +358,20 @@ export class DocumentEditor {
 
     for (const product of document.products) {
       const nameKey = `${product.id}.name`;
+      const quantityKey = `${product.id}.quantity`;
       const oldPriceKey = `${product.id}.oldPrice`;
       const newPriceKey = `${product.id}.newPrice`;
 
       if (!product.name.trim()) {
         errors[nameKey] = 'Введите название товара';
+      }
+
+      if (
+        typeof product.quantity !== 'number' ||
+        !Number.isFinite(product.quantity) ||
+        product.quantity <= 0
+      ) {
+        errors[quantityKey] = 'Укажите количество больше нуля';
       }
 
       if (!this.isValidPrice(product.oldPrice)) {
@@ -411,5 +458,75 @@ export class DocumentEditor {
 
   closeValidationDialog(): void {
     this.validationDialogOpen.set(false);
+  }
+
+  requestExit(): void {
+    if (this.saving()) return;
+
+    const document = this.document();
+
+    if (!document) {
+      void this.router.navigate(['/']);
+      return;
+    }
+
+    const errors = this.validateDocument(document);
+
+    // Если всё заполнено, выходим без диалога.
+    if (Object.keys(errors).length === 0) {
+      void this.router.navigate(['/']);
+      return;
+    }
+
+    this.exitErrors.set(errors);
+    this.exitDialogOpen.set(true);
+  }
+
+  confirmExit(): void {
+    this.exitDialogOpen.set(false);
+    this.exitErrors.set({});
+
+    this.resolveExit(true);
+  }
+
+  cancelExit(): void {
+    this.exitDialogOpen.set(false);
+
+    this.fieldErrors.set(this.exitErrors());
+    this.exitErrors.set({});
+
+    this.resolveExit(false);
+  }
+
+  private resolveExit(allowed: boolean): void {
+    const resolve = this.exitResolver;
+
+    this.exitResolver = null;
+    resolve?.(allowed);
+  }
+
+  canDeactivate(): Promise<boolean> {
+    if (this.saving()) {
+      return Promise.resolve(false);
+    }
+
+    const document = this.document();
+
+    if (!document) {
+      return Promise.resolve(true);
+    }
+
+    const errors = this.validateDocument(document);
+
+    if (Object.keys(errors).length === 0) {
+      return Promise.resolve(true);
+    }
+
+    this.exitErrors.set(errors);
+    this.exitDialogOpen.set(true);
+
+    return new Promise<boolean>(resolve => {
+      this.exitResolver = resolve;
+    });
   }
 }
