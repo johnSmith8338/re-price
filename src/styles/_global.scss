@@ -7,7 +7,7 @@ main {
     max-width: 480px;
     margin-inline: auto;
     padding-inline: 1rem;
-    padding-block: calc(52px + 32px) 48px;
+    padding-block: calc(52px + 32px) 96px;
 }
 
 h2,
@@ -24,7 +24,7 @@ h1 {
 }
 
 h2 {
-    font-size: 1.375rem;
+    font-size: 1.25rem;
     font-weight: 600;
 }
 
@@ -32,8 +32,13 @@ p {
     text-wrap: balance;
 }
 
+svg {
+    display: grid;
+}
+
 span[iconName],
 .icon {
+    display: grid;
     inline-size: 24px;
     block-size: 24px;
 }
@@ -124,6 +129,7 @@ span[iconName],
     padding: 1rem;
     background-color: var(--overlay);
     backdrop-filter: blur(12px) saturate(1.6);
+    z-index: 1;
 }
 
 .dialog {

@@ -30,6 +30,7 @@
 
 <main>
     <button type="button" class="button icon add"
+        [class.hide]="expandedActionsId() !== null"
         [disabled]="creating()" 
         (click)="createDocument()">
         <span iconName="add"></span>
@@ -44,7 +45,7 @@
         @if (store.documents().length!==0) {
             <div class="filter-wrapper">
                 <label class="input">
-                    <span>Поиск</span>
+                    <!-- <span>Поиск</span> -->
                     <input type="search"
                         placeholder="Название или дата..."
                         [value]="searchQuery()"
@@ -78,7 +79,7 @@
                                 <span class="products-count">товаров: {{document.products.length}}</span>
                             </span>
                         </a>
-                        <div class="document-actions">
+                        <div class="document-actions" [class.opened]="expandedActionsId()===document.id">
                             <button type="button" class="button icon opaque"
                                 [attr.aria-expanded]="expandedActionsId()===document.id"
                                 [attr.aria-controls]="'actions-' + document.id"

@@ -25,7 +25,7 @@ type DocumentSort = 'updated-desc' | 'updated-asc' | 'name-asc' | 'products-desc
     BottomSheet,
     RouterLink,
     Header,
-    SvgIcon
+    SvgIcon,
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss',

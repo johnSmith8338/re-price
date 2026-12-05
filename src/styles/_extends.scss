@@ -1,0 +1,8 @@
+%blur {
+    background-color: red;
+
+    @supports(backdrop-filter:blur(12px)) {
+        background-color: hsl(from var(--background) h s l / 0.15);
+        backdrop-filter: blur(12px) saturate(1.6);
+    }
+}

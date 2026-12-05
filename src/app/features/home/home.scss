@@ -5,6 +5,9 @@
 .right-buttons {
     display: flex;
     gap: 12px;
+    background-color: var(--primary-soft);
+    border-radius: 52px;
+    corner-shape: squircle;
 }
 
 .add {
@@ -15,6 +18,7 @@
     block-size: 52px;
     background-color: var(--primary);
     color: var(--on-primary);
+    z-index: 1;
 }
 
 .content-section {
@@ -103,6 +107,13 @@
 
 .document-actions {
     position: relative;
+
+    &.opened {
+        .icon {
+            background-color: var(--primary-soft);
+            z-index: 1;
+        }
+    }
 }
 
 .document-actions-panel {

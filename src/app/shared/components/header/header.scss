@@ -1,10 +1,14 @@
 :host {
   display: block;
+  position: fixed;
+  inset-inline: 0;
+  inset-block: 0 auto;
+  z-index: 1;
 }
 
 header {
   display: grid;
-  grid-template-columns: 36px 1fr calc(36px + 36px + 12px);
+  grid-template-columns: calc(36px + 36px + 12px) 1fr calc(36px + 36px + 12px);
   justify-content: space-between;
   align-items: center;
   text-align: center;
@@ -12,8 +16,5 @@ header {
   padding-inline: 1rem;
   background-color: hsl(from var(--background) h s l / 0.15);
   block-size: 52px;
-  position: fixed;
-  inset-inline: 0;
-  inset-block-start: 0;
   backdrop-filter: blur(12px) saturate(1.6);
 }
