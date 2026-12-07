@@ -8,10 +8,12 @@ import { BottomSheet } from '../../shared/components/bottom-sheet/bottom-sheet';
 import { Capacitor } from '@capacitor/core';
 import { Router } from '@angular/router';
 import { APP_INFO } from '../../core/config/app-info';
+import { Header } from '../../shared/components/header/header';
+import { SvgIcon } from '../../shared/directives/svg-icon';
 
 @Component({
   selector: 'app-settings',
-  imports: [BottomSheet],
+  imports: [BottomSheet, Header, SvgIcon],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

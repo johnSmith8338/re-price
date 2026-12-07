@@ -17,18 +17,17 @@
                 ></div>
 
                 <header class="bottom-sheet-header">
-                    <h2>{{title()}}</h2>
-    
                     <div class="bottom-sheet-header-actions">
-                        <button type="button"
+                        <button type="button" class="button icon"
                             [disabled]="closeDisabled()"
                             (click)="closed.emit()">
-                            {{closeLabel()}}
+                            <span [iconName]="closeLabel()" class="icon"></span>
                         </button>
-                        <button type="button"
+                        <h2>{{title()}}</h2>
+                        <button type="button" class="button icon primary"
                             [disabled]="applyDisabled()"
                             (click)="applied.emit()">
-                            {{applyLabel()}}
+                            <span [iconName]="applyLabel()" class="icon"></span>
                         </button>
                     </div>
                 </header>

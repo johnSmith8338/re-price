@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, TemplateRef, ViewContainerRef } from '@angular/core';
 import { RepriceStore } from '../../core/services/reprice.store';
 import { Router, RouterLink } from '@angular/router';
 import { RepriceDocument } from '../../core/models/reprice-document.model';
@@ -14,6 +14,8 @@ import { RepriceDateFormatService } from '../../core/services/reprice-date-forma
 import { RepriceFileService } from '../../core/services/reprice-file.service';
 import { Header } from '../../shared/components/header/header';
 import { SvgIcon } from '../../shared/directives/svg-icon';
+import { ConnectedPosition, Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { TemplatePortal } from '@angular/cdk/portal';
 
 type DocumentFilter = 'all' | 'draft' | 'completed';
 
@@ -43,6 +45,10 @@ export class Home {
   private readonly settingsSvc = inject(RepriceSettingsService);
   private readonly dateFormatSvc = inject(RepriceDateFormatService);
   readonly fileService = inject(RepriceFileService);
+  private readonly overlay = inject(Overlay);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+
+  private actionsOverlayRef: OverlayRef | null = null;
 
   readonly creating = signal(false);
   readonly deletingId = signal<string | null>(null);
@@ -412,13 +418,87 @@ export class Home {
     }
   }
 
-  toggleActions(documentId: string): void {
-    this.expandedActionsId.update(current =>
-      current === documentId ? null : documentId
+  private readonly actionsPositions: ConnectedPosition[] = [
+    // Сначала пробуем открыть вниз
+    {
+      originX: 'end',
+      originY: 'bottom',
+      overlayX: 'end',
+      overlayY: 'top',
+      offsetY: 8
+    },
+
+    // Если снизу недостаточно места, открываем вверх
+    {
+      originX: 'end',
+      originY: 'top',
+      overlayX: 'end',
+      overlayY: 'bottom',
+      offsetY: -8
+    }
+  ];
+
+  toggleActions(
+    document: RepriceDocument,
+    event: MouseEvent,
+    template: TemplateRef<{ $implicit: RepriceDocument }>
+  ): void {
+    event.stopPropagation();
+
+    if (this.expandedActionsId() === document.id) {
+      this.closeActions();
+      return;
+    }
+
+    this.closeActions();
+
+    const origin = event.currentTarget;
+
+    if (!(origin instanceof HTMLElement)) return;
+
+    const positionStrategy = this.overlay
+      .position()
+      .flexibleConnectedTo(origin)
+      .withPositions(this.actionsPositions)
+      .withFlexibleDimensions(false)
+      .withPush(true)
+      .withViewportMargin(16);
+
+    const overlayRef = this.overlay.create({
+      positionStrategy,
+      scrollStrategy: this.overlay.scrollStrategies.reposition(),
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-transparent-backdrop',
+      panelClass: 'document-actions-overlay',
+      disposeOnNavigation: true
+    });
+
+    this.actionsOverlayRef = overlayRef;
+
+    const portal = new TemplatePortal(
+      template,
+      this.viewContainerRef,
+      { $implicit: document }
     );
+
+    overlayRef.attach(portal);
+
+    this.expandedActionsId.set(document.id);
+
+    overlayRef.backdropClick().subscribe(() => {
+      this.closeActions();
+    });
+
+    overlayRef.keydownEvents().subscribe(keyboardEvent => {
+      if (keyboardEvent.key === 'Escape') {
+        this.closeActions();
+      }
+    });
   }
 
   closeActions(): void {
+    this.actionsOverlayRef?.dispose();
+    this.actionsOverlayRef = null;
     this.expandedActionsId.set(null);
   }
 

@@ -1,8 +1,9 @@
 import { afterNextRender, Component, DestroyRef, DOCUMENT, effect, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
+import { SvgIcon } from '../../directives/svg-icon';
 
 @Component({
   selector: 'app-bottom-sheet',
-  imports: [],
+  imports: [SvgIcon],
   templateUrl: './bottom-sheet.html',
   styleUrl: './bottom-sheet.scss',
 })
@@ -13,8 +14,8 @@ export class BottomSheet {
 
   readonly visible = input(false);
   readonly title = input.required<string>();
-  readonly closeLabel = input('Отмена');
-  readonly applyLabel = input('Применить');
+  readonly closeLabel = input('close');
+  readonly applyLabel = input('check');
   readonly closeDisabled = input(false);
   readonly applyDisabled = input(false);
 

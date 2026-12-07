@@ -7,10 +7,11 @@ import { RepriceCalculationEngine } from '../../core/engines/reprice-calculation
 import { RepriceNotificationService } from '../../core/services/reprice-notification.service';
 import { RepriceSettingsService } from '../../core/services/reprice-settings.service';
 import { Header } from '../../shared/components/header/header';
+import { SvgIcon } from '../../shared/directives/svg-icon';
 
 @Component({
   selector: 'app-document-editor',
-  imports: [Header],
+  imports: [Header, SvgIcon],
   templateUrl: './document-editor.html',
   styleUrl: './document-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +44,13 @@ export class DocumentEditor {
   private validationAttempted = false;
 
   private exitResolver: ((allowed: boolean) => void) | null = null;
+
+  readonly documentTitle = computed(() => {
+    const doc = this.document();
+    if (!doc) return this.loading() ? 'Загрузка' : 'Переоценка';
+
+    return doc.name.trim() || 'Новая переоценка';
+  })
 
   readonly summary = computed(() => {
     const document = this.document();
@@ -415,7 +423,7 @@ export class DocumentEditor {
   formatMoneyWithSign(value: number): string {
     const sign = value > 0 ? '+' : '-';
 
-    return `${sign}${this.formatMoney(value)}`;
+    return `${sign}${this.formatMoney(Math.abs(value))}`;
   }
 
   formatPercentage(value: number | null): string {
@@ -423,7 +431,7 @@ export class DocumentEditor {
 
     const sign = value > 0 ? '+' : '-';
 
-    return `${sign}${value.toLocaleString('ru-RU', {
+    return `${sign}${Math.abs(value).toLocaleString('ru-RU', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     })}`

@@ -1,13 +1,15 @@
-<section class="settings-page">
-    <header class="settings-header">
-        <button type="button" (click)="router.navigate(['/'])">Назад</button>
-        <h1>Настройки</h1>
-        <p>Персональные параметры приложения</p>
-    </header>
-
+<app-header>
+    <div left>
+        <button type="button" class="button icon"
+            (click)="router.navigate(['/'])">
+            <span iconName="chevron-left"></span>
+        </button>
+    </div>
+    <h1 title>Настройки</h1>
+    <div right></div>
+</app-header>
+<main class="settings-page">
     <section class="settings-section">
-        <h2>Внешний вид</h2>
-
         <div class="settings-item">
             <div>
                 <h3>Тема оформления</h3>
@@ -22,8 +24,6 @@
     </section>
 
     <section class="settings-section">
-        <h2>Форматирование</h2>
-
         <div class="settings-item">
             <div>
                 <h3>Формат даты</h3>
@@ -37,29 +37,25 @@
     </section>
 
     <section class="settings-section">
-        <h2>Подтверждения</h2>
-
         <label class="settings-item">
-            <div>
-                <h3>Подтверждать удаление</h3>
+            <h3>Подтверждать удаление</h3>
+            <div class="checkbox-wrapper">
+                <input type="checkbox"
+                    [checked]="settings().confirmBeforeDelete"
+                    (change)="onConfirmBeforeDeleteChange($event)"
+                />
                 <p>Показывать запрос подтверждения перед удалением документов и товаров</p>
             </div>
-            <input type="checkbox"
-                [checked]="settings().confirmBeforeDelete"
-                (change)="onConfirmBeforeDeleteChange($event)"
-            />
         </label>
     </section>
 
-    <section class="settings-section">
-        <h2>Резервное копирование</h2>
-
+    <section class="settings-section backup">
         <div class="settings-item">
             <div>
                 <h3>Создать резервную копию</h3>
                 <p>Сохранить все документы в один файл на устройстве</p>
             </div>
-            <button type="button"
+            <button type="button" class="button"
                 [disabled]="backupInProgress()"
                 (click)="createBackup()"
             >
@@ -85,8 +81,8 @@
         <app-bottom-sheet
             [visible]="backupPreviewOpen()"
             [title]="restoreConfirmationOpen() ? 'Подтверждение восстановления' : 'Предпросмотр резервной копии'"
-            [closeLabel]="restoreConfirmationOpen() ? 'Назад' : 'Отмена'"
-            [applyLabel]="restoreConfirmationOpen() ? 'Подтвердить' : 'Восстановить'"
+            [closeLabel]="restoreConfirmationOpen() ? 'chevron-left' : 'close'"
+            [applyLabel]="restoreConfirmationOpen() ? 'check' : 'check'"
             [applyDisabled]="restoreInProgress() || !restorePlan()?.documents?.length"
             [closeDisabled]="restoreInProgress()"
             (closed)="onBackupSheetClosed()"
@@ -98,12 +94,27 @@
                         <h3 id="restore-dialog-title">Восстановить резервную копию?</h3>
                         <p id="restore-dialog-description">Текущие документы будут обработаны согласно выбранной стратегии. Это действие изменит данные приложения.</p>
                         @if (restorePlan();as plan) {
-                            <div>
-                                <p>Всего документов: {{plan.totalCount}}</p>
-                                <p>Новых: {{plan.newCount}}</p>
-                                <p>Заменено: {{plan.replacedCount}}</p>
-                                <p>Пропущено: {{plan.skippedCount}}</p>
-                                <p>Копий: {{plan.copiedCount}}</p>
+                            <div class="restore-details">
+                                <p>
+                                    <small>Всего документов:</small>
+                                    <span>{{plan.totalCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Новых:</small>
+                                    <span>{{plan.newCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Заменено:</small>
+                                    <span>{{plan.replacedCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Пропущено:</small>
+                                    <span>{{plan.skippedCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Копий:</small>
+                                    <span>{{plan.copiedCount}}</span>
+                                </p>
                             </div>
                         }
                         @if (restoreInProgress()) {
@@ -112,19 +123,36 @@
                     </div>
                 }@else {
                     <div class="backup-preview">
-                        <h3>Резервная копия проверена</h3>
-                        <p>Дата создания: {{backup.createdAt}}</p>
-        
-                        @if (backupPreviewSummary(); as summary) {
-                            <p>Всего документов: {{summary.total}}</p>
-                            <p>Черновиков: {{summary.drafts}}</p>
-                            <p>Завершённых: {{summary.completed}}</p>
-                            <p>Всего товаров: {{summary.products}}</p>
-                        }
+                        <div class="restore-details">
+                            <h3>Резервная копия проверена</h3>
+                            <p>
+                                <small>Дата создания:</small>
+                                <span>{{backup.createdAt}}</span>
+                            </p>
+            
+                            @if (backupPreviewSummary(); as summary) {
+                                <p>
+                                    <small>Всего документов:</small>
+                                    <span>{{summary.total}}</span>
+                                </p>
+                                <p>
+                                    <small>Черновиков:</small>
+                                    <span>{{summary.drafts}}</span>
+                                </p>
+                                <p>
+                                    <small>Завершённых:</small>
+                                    <span>{{summary.completed}}</span>
+                                </p>
+                                <p>
+                                    <small>Всего товаров:</small>
+                                    <span>{{summary.products}}</span>
+                                </p>
+                            }
+                        </div>
         
                         @if (restorePlan();as plan) {
-                            <div>
-                                <h4>Способ восстановления</h4>
+                            <div class="restore-details">
+                                <h3>Способ восстановления</h3>
                                 <select 
                                     [value]="restoreStrategy()"
                                     (change)="onRestoreStrategyChange($event)"
@@ -133,19 +161,37 @@
                                     <option value="replace-existing">Заменить существующие</option>
                                     <option value="copy-all">Импортировать как копии</option>
                                 </select>
+                                @if (plan.documents.length===0) {
+                                    <p class="field-error">Нет документов для восстановления с выбранной стратегией</p>
+                                }
                             </div>
-                            <div>
-                                <h4>Результат восстановления</h4>
-                                <p>Документов в резервной копии: {{plan.totalCount}}</p>
-                                <p>Новых документов: {{plan.newCount}}</p>
-                                <p>Совпадений по id: {{plan.conflictCount}}</p>
-                                <p>Будет пропущено: {{plan.skippedCount}}</p>
-                                <p>Будет заменено: {{plan.replacedCount}}</p>
-                                <p>Будет создано копий: {{plan.copiedCount}}</p>
+                            <div class="restore-details">
+                                <h3>Результат восстановления</h3>
+                                <p>
+                                    <small>Документов в резервной копии:</small>
+                                    <span>{{plan.totalCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Новых документов:</small>
+                                    <span>{{plan.newCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Совпадений по id:</small>
+                                    <span>{{plan.conflictCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Будет пропущено:</small>
+                                    <span>{{plan.skippedCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Будет заменено:</small>
+                                    <span>{{plan.replacedCount}}</span>
+                                </p>
+                                <p>
+                                    <small>Будет создано копий:</small>
+                                    <span>{{plan.copiedCount}}</span>
+                                </p>
                             </div>
-                            @if (plan.documents.length===0) {
-                                <p>Нет документов для восстановления с выбранной стратегией</p>
-                            }
                         }
                     </div>
                 }
@@ -154,37 +200,30 @@
     </section>
 
     <section class="settings-section">
-        <h2>Сброс настроек</h2>
-
         <div class="settings-item">
             <div>
                 <h3>Восстановить настройки по умолчанию</h3>
                 <p>Тема, формат даты и подтверждения удаления</p>
             </div>
-            <button type="button" (click)="resetSettings()">Сбросить</button>
+            <button type="button" class="button secondary warning"
+                (click)="resetSettings()">
+                Сбросить
+            </button>
         </div>
     </section>
 
     <section class="settings-section">
-        <h2>О приложении</h2>
-
-        <div class="settings-item">
-            <div>
-                <h3>{{appInfo.name}}</h3>
-                <p>Приложение для переоценки товаров</p>
-            </div>
+        <div class="settings-item-info">
+            <h3>{{appInfo.name}}</h3>
+            <p>Приложение для переоценки товаров</p>
         </div>
-        <div class="settings-item">
-            <div>
-                <h3>Версия</h3>
-                <p>{{appInfo.version}}</p>
-            </div>
+        <div class="settings-item-info">
+            <h3>Версия</h3>
+            <p>{{appInfo.version}}</p>
         </div>
-        <div class="settings-item">
-            <div>
-                <h3>Платформа</h3>
-                <p>{{appPlatform}}</p>
-            </div>
+        <div class="settings-item-info">
+            <h3>Платформа</h3>
+            <p>{{appPlatform}}</p>
         </div>
     </section>
-</section>
+</main>

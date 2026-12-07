@@ -1,10 +1,12 @@
 <app-header>
     <div left></div>
+
     @if (importing()) {
         <h1>Проверка файла...</h1>
     }@else {
         <h1 title>RePrice</h1>
     }
+
     <div right class="right-buttons">
         <label class="button import icon">
             <span iconName="import"></span>
@@ -52,10 +54,10 @@
                         (input)="searchQuery.set($any($event.target).value)"
                     />
                 </label>
-                <button type="button" class="button icon" (click)="openFilters()">
+                <button type="button" class="button icon filter" (click)="openFilters()">
                     <span iconName="filter"></span>
                     @if (activeFiltersCount()>0) {
-                        ({{activeFiltersCount()}})
+                        <span class="count">{{activeFiltersCount()}}</span>
                     }
                 </button>
             </div>
@@ -79,61 +81,62 @@
                                 <span class="products-count">товаров: {{document.products.length}}</span>
                             </span>
                         </a>
-                        <div class="document-actions" [class.opened]="expandedActionsId()===document.id">
+                        <div class="document-actions">
                             <button type="button" class="button icon opaque"
                                 [attr.aria-expanded]="expandedActionsId()===document.id"
-                                [attr.aria-controls]="'actions-' + document.id"
-                                (click)="toggleActions(document.id)"
+                                [class.opened]="expandedActionsId()===document.id"
+                                (click)="toggleActions(document, $event, actionsTemplate)"
                             >
                                 <span class="icon" [iconName]="expandedActionsId()===document.id?'close':'action-menu'"></span>
                             </button>
-                            @if (expandedActionsId()===document.id) {
-                                <div class="document-actions-panel" [id]="'actions-' + document.id">
-                                    <button type="button"  class="button opaque" 
-                                        (click)="exportDocument(document)">
-                                        Экпорт json
-                                    </button>
-                                    <button type="button" class="button opaque"
-                                        [disabled]="!!exportingReportId()"
-                                        (click)="exportReport(document)">
-                                        @if (exportingReportId()===document.id) {
-                                            Формирование...
-                                        }@else {
-                                            Экспорт png
-                                        }
-                                    </button>
-                                    @if (fileService.isAndroid) {
-                                        <button type="button" class="button opaque"
-                                            [disabled]="sharingDocumentId()!==null"
-                                            (click)="shareDocument(document)"
-                                        >
-                                            @if (sharingDocumentId()===document.id) {
-                                                Подготовка...
-                                            }@else {
-                                                Поделиться JSON
-                                            }
-                                        </button>
-                                        <button type="button" class="button opaque"
-                                            [disabled]="sharingDocumentId()!==null"
-                                            (click)="shareReport(document)"
-                                        >
-                                            Поделиться PNG
-                                        </button>
-                                    }
-                                    <button type="button" class="button opaque warning"
-                                        [disabled]="deletingId() !== null"
-                                        (click)="requestDeleteDocument(document)"
-                                    >
-                                        {{deletingId()===document.id ? 'Удаление...' : 'Удалить'}}
-                                    </button>
-                                </div>
-                            }
                         </div>
                     </article>
                 }
             }
         </div>
     </section>
+
+    <ng-template #actionsTemplate let-document>
+        <div class="document-actions-panel">
+            <button type="button"  class="button opaque" 
+                (click)="exportDocument(document); closeActions()">
+                Экпорт json
+            </button>
+            <button type="button" class="button opaque"
+                [disabled]="!!exportingReportId()"
+                (click)="exportReport(document); closeActions()">
+                @if (exportingReportId()===document.id) {
+                    Формирование...
+                }@else {
+                    Экспорт png
+                }
+            </button>
+            @if (fileService.isAndroid) {
+                <button type="button" class="button opaque"
+                    [disabled]="sharingDocumentId() !== null"
+                    (click)="shareDocument(document); closeActions()"
+                >
+                    @if (sharingDocumentId()===document.id) {
+                        Подготовка...
+                    }@else {
+                        Поделиться JSON
+                    }
+                </button>
+                <button type="button" class="button opaque"
+                    [disabled]="sharingDocumentId() !== null"
+                    (click)="shareReport(document); closeActions()"
+                >
+                    Поделиться PNG
+                </button>
+            }
+            <button type="button" class="button opaque warning"
+                [disabled]="deletingId() !== null"
+                (click)="requestDeleteDocument(document); closeActions()"
+            >
+                {{deletingId()===document.id ? 'Удаление...' : 'Удалить'}}
+            </button>
+        </div>
+    </ng-template>
 
     @if (deleteDialogOpen()) {
         <div class="backdrop">
@@ -147,13 +150,13 @@
                     <p id="delete-document-dialog-description">Документ <b>«{{document.name}}»</b> будет удален вмести со всеми товарами. Это действие нельзя отменить.</p>
                 }
                 <div class="dialog-actions">
-                    <button type="button" class="button opaque cancel"
-                        (click)="cancelDeleteDocument()">
-                        Отмена
-                    </button>
                     <button type="button" class="button warning secondary"
                         (click)="confirmDeleteDocument()">
                         Удалить
+                    </button>
+                    <button type="button" class="button opaque cancel"
+                        (click)="cancelDeleteDocument()">
+                        Отмена
                     </button>
                 </div>
             </section>
@@ -192,33 +195,36 @@
                     aria-labelledby="import-conflict-title"
                     aria-describedby="import-conflict-description"
                 >
-                    <h3 id="import-conflict-title">Документ уже существует</h3>
-                    <p id="import-conflict-description">Документ с таким идентификатором уже есть в приложении</p>
+                    <div class="import-conflict-header">
+                        <h3 id="import-conflict-title">Документ уже существует</h3>
+                        <p id="import-conflict-description">Документ с таким идентификатором уже есть в приложении</p>
+                    </div>
                     <div class="import-document-info">
                         <h3>Текущий документ</h3>
                         <p>{{existing.name}}</p>
-                        <p>Ревизия: {{existing.revision}}</p>
-
+                        <p>Документов: <b>{{existing.revision}}</b></p>
+                    </div>
+                    <div class="import-document-info">
                         <h3>Импортируемый документ</h3>
                         <p>{{imported.name}}</p>
-                        <p>Ревизия: {{imported.revision}}</p>
+                        <p>Документов: <b>{{imported.revision}}</b></p>
                     </div>
-                    <p>Выберите действие:</p>
-    
+                    
                     <div class="dialog-actions">
-                        <button type="button"
+                        <p>Выберите действие:</p>
+                        <button type="button" class="button"
                             [disabled]="importing()"
                             (click)="updateExistingDocument()"
                         >
                             Обновить существующий
                         </button>
-                        <button type="button"
+                        <button type="button" class="button secondary"
                             [disabled]="importing()"
                             (click)="importAsCopy()"
                         >
                             Импортировать как копию
                         </button>
-                        <button type="button"
+                        <button type="button" class="button secondary"
                             [disabled]="importing()"
                             (click)="cancelImport()"
                         >
@@ -236,9 +242,9 @@
         (closed)="closeFilters()"
         (applied)="applyFilters()"
     >
-        <section>
-            <h3>Тип документов</h3>
-            <fieldset>
+        <section class="radio-set">
+            <h3>Тип документа</h3>
+            <div class="fieldset">
                 <label >
                     <input type="radio"
                         name="document-filter"
@@ -266,12 +272,12 @@
                     />
                     Завершенные ({{documentCounts().completed}})
                 </label>
-            </fieldset>
+            </div>
         </section>
 
-        <section>
+        <section class="radio-set">
             <h3>Сортировка</h3>
-            <fieldset>
+            <div class="fieldset">
                 <label >
                     <input type="radio"
                         name="document-sort"
@@ -308,7 +314,7 @@
                     />
                     По количеству товаров
                 </label>
-            </fieldset>
+            </div>
         </section>
     </app-bottom-sheet>
 </main>

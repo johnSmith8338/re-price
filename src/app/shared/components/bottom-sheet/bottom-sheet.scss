@@ -2,31 +2,77 @@
     position: fixed;
     inset-inline: 0;
     inset-block-end: 0;
-    background-color: white;
+    z-index: 1;
+}
+
+.bottom-sheet {
+    background-color: var(--surface);
+    border-radius: 40px;
+    corner-shape: squircle;
+    padding: 0.75rem;
+    position: absolute;
+    inset-inline: 8px;
+    inset-block-end: 8px;
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(100dvh - 32px);
+    box-sizing: border-box;
+
 }
 
 .bottom-sheet-drag-area {
     display: grid;
     place-items: center;
-    padding-block: 12px;
+    flex: 0 0 auto;
 }
 
 .bottom-sheet-handle {
     inline-size: 40px;
-    block-size: 6px;
-    background-color: black;
+    block-size: 16px;
     touch-action: none;
     user-select: none;
     cursor: grab;
+    position: relative;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        block-size: 5px;
+        background-color: hsl(0 0% 0%);
+        border-radius: 5px;
+    }
 
     &:active {
         cursor: grabbing;
     }
 }
 
+.bottom-sheet-header {
+    inline-size: 100%;
+    text-align: center;
+    flex: 0 0 auto;
+}
+
+.bottom-sheet-header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h2 {
+        font-size: 0.875rem;
+        font-weight: 400;
+        margin-block: 0;
+    }
+}
+
 .bottom-sheet-content {
-    min-height: 0;
+    display: grid;
+    gap: 2rem;
+    flex: 1 1 auto;
+    min-block-size: 0;
     overflow-y: auto;
+    padding-block-start: 2rem;
 
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;

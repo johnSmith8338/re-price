@@ -1,3 +1,15 @@
+<app-header>
+    <div left>
+        <button type="button" class="button icon"
+            [disabled]="saving()"
+            (click)="router.navigate(['/'])">
+            <span iconName="chevron-left"></span>
+        </button>
+    </div>
+    <h1 title>{{documentTitle()}}</h1>
+    <div right></div>
+</app-header>
+
 @if (loading()) {
     <main class="editor-state">
         <p>Загрузка документа...</p>
@@ -5,20 +17,12 @@
 }@else if (error() && !document()) {
     <main class="editor-state">
         <p role="alert">{{error()}}</p>
-        <button type="button" (click)="router.navigate(['/'])">На главную</button>
+        <button type="button" class="button" (click)="router.navigate(['/'])">На главную</button>
     </main>
 }@else if (document(); as doc) {
     <main class="editor">
-        <app-header>
-            <span left>asd</span>
-        </app-header>
-        <header class="editor-header">
-            <button type="button"
-                [disabled]="saving()"
-                (click)="router.navigate(['/'])">
-                Назад
-            </button>
-            <h1>{{doc.status==='draft'?'Редактирование':'Просмотр'}}</h1>
+        <div class="editor-state">
+            <span class="status">{{doc.status==='draft'?'Редактирование':'Просмотр'}}</span>
             <span class="save-status">
                 @if (saving()) {
                     Сохранение...
@@ -26,18 +30,19 @@
                     Сохранено
                 }
             </span>
-        </header>
+        </div>
 
         @if (error()) {
             <p class="error-message" role="alert">{{error()}}</p>
         }
 
         <section class="document-details">
-            <label>
-                Название документа
-                <input type="text"
+            <label class="input">
+                <span>Название документа</span>
+                <input type="text" name="document-name"
                     [value]="doc.name"
                     [disabled]="isReadOnly"
+                    placeholder="Введите название"
                     [class.invalid]="!!fieldError('name')"
                     (change)="updateName($event)"
                 />
@@ -45,9 +50,9 @@
                     <span class="field-error">{{message}}</span>
                 }
             </label>
-            <label>
-                Дата переоценки
-                <input type="date"
+            <label  class="input">
+                <span>Дата переоценки</span>
+                <input type="date" name="date"
                     [value]="doc.date"
                     [disabled]="isReadOnly"
                     [class.invalid]="!!fieldError('date')"
@@ -59,121 +64,125 @@
             </label>
         </section>
 
-        <section class="product-section">
+        <section class="products-list">
             <div class="section-heading">
                 <h2>Товары</h2>
                 <span>{{doc.products.length}}</span>
             </div>
 
-            @if (doc.products.length===0) {
-                <p class="empty-state">В документе пока нет товаров</p>
-            }
+            <div class="product-section">
+                @if (doc.products.length===0) {
+                    <p class="empty-state">В документе пока нет товаров</p>
+                }
 
-            @for (product of doc.products; track product.id) {
-                <article class="product-card">
-                    <div class="product-heading">
-                        <h3>Товар {{$index + 1}}</h3>
-                        @if (!isReadOnly) {
-                            <button type="button"
-                                [disabled]="saving()"
-                                (click)="requestDeleteProduct(product.id)"
-                            >
-                                Удалить
-                            </button>
-                        }
-                    </div>
-
-                    <label>
-                        Название товара
-                        <input type="text"
-                            [value]="product.name"
-                            [disabled]="isReadOnly"
-                            [class.invalid]="!!fieldError(product.id + '.name')"
-                            placeholder="Введите название"
-                            (change)="updateProductName(product.id, $event)"
-                        />
-                        @if (fieldError(product.id + '.name'); as message) {
-                            <span class="field-error">{{message}}</span>
-                        }
-                    </label>
-                    <label>
-                        Артикул
-                        <input type="text"
-                            [value]="product.article"
-                            [disabled]="isReadOnly"
-                            placeholder="Необязательно"
-                            (change)="updateProductArticle(product.id, $event)"
-                        />
-                    </label>
-
-                    <div class="quantity-fields">
-                        <label>
-                            Остаток
-                            <input type="number"
-                                min="0"
-                                step="any"
-                                [value]="product.quantity ?? ''"
+                @for (product of doc.products; track product.id) {
+                    <article class="product-card">
+                        <div class="product-heading">
+                            <h3>Товар {{$index + 1}}</h3>
+                            @if (!isReadOnly) {
+                                <button type="button" class="button icon opaque warning"
+                                    [disabled]="saving()"
+                                    (click)="requestDeleteProduct(product.id)"
+                                >
+                                    <span iconName="delete"></span>
+                                </button>
+                            }
+                        </div>
+    
+                        <label class="input">
+                            <span>Название товара</span>
+                            <input type="text" name="product-name"
+                                [value]="product.name"
                                 [disabled]="isReadOnly"
-                                [class.invalid]="!!fieldError(product.id + '.quantity')"
-                                placeholder="Введите количество"
-                                (change)="updateProductQuantity(product.id, $event)"
+                                [class.invalid]="!!fieldError(product.id + '.name')"
+                                placeholder="Введите название"
+                                (change)="updateProductName(product.id, $event)"
                             />
-                            @if (fieldError(product.id + '.quantity'); as message) {
+                            @if (fieldError(product.id + '.name'); as message) {
                                 <span class="field-error">{{message}}</span>
                             }
                         </label>
-                        <label>
-                            Единица измерения
+                        <!-- <label>
+                            Артикул
                             <input type="text"
-                                [value]="product.unit"
+                                [value]="product.article"
                                 [disabled]="isReadOnly"
-                                placeholder="кг/шт"
-                                (change)="updateProductUnit(product.id, $event)"
+                                placeholder="Необязательно"
+                                (change)="updateProductArticle(product.id, $event)"
                             />
-                        </label>
-                    </div>
+                        </label> -->
+    
+                        <div class="quantity-fields">
+                            <label class="input">
+                                <span>Остаток</span>
+                                <input type="number" name="quantity"
+                                    min="0"
+                                    step="any"
+                                    [value]="product.quantity ?? ''"
+                                    [disabled]="isReadOnly"
+                                    [class.invalid]="!!fieldError(product.id + '.quantity')"
+                                    placeholder="Введите количество"
+                                    (change)="updateProductQuantity(product.id, $event)"
+                                />
+                                @if (fieldError(product.id + '.quantity'); as message) {
+                                    <span class="field-error">{{message}}</span>
+                                }
+                            </label>
+                            <label class="input">
+                                <span>Ед. изм.</span>
+                                <input type="text" name="measure"
+                                    [value]="product.unit"
+                                    [disabled]="isReadOnly"
+                                    placeholder="кг/шт"
+                                    (change)="updateProductUnit(product.id, $event)"
+                                />
+                            </label>
+                        </div>
+    
+                        <div class="price-fields">
+                            <label class="input">
+                                <span>Старая цена, ₴</span>
+                                <input type="number" name="old-price"
+                                    min="0"
+                                    step="0.01"
+                                    [value]="formatPrice(product.oldPrice)"
+                                    [disabled]="isReadOnly"
+                                    [class.invalid]="!!fieldError(product.id + '.oldPrice')"
+                                    placeholder="0.00"
+                                    (change)="updateProductPrice(product.id, 'oldPrice', $event)"
+                                />
+                                @if (fieldError(product.id + '.oldPrice'); as message) {
+                                    <span class="field-error">{{message}}</span>
+                                }
+                            </label>
+                            <label class="input">
+                                <span>Новая цена, ₴</span>
+                                <input type="number" name="new-price"
+                                    min="0"
+                                    step="0.01"
+                                    [value]="formatPrice(product.newPrice)"
+                                    [disabled]="isReadOnly"
+                                    [class.invalid]="!!fieldError(product.id + '.newPrice')"
+                                    placeholder="0.00"
+                                    (change)="updateProductPrice(product.id, 'newPrice', $event)"
+                                />
+                                @if (fieldError(product.id + '.newPrice'); as message) {
+                                    <span class="field-error">{{message}}</span>
+                                }
+                            </label>
+                        </div>
+                    </article>
+                }
+            </div>
 
-                    <div class="price-fields">
-                        <label>
-                            Старая цена, ₴
-                            <input type="number"
-                                min="0"
-                                step="0.01"
-                                [value]="formatPrice(product.oldPrice)"
-                                [disabled]="isReadOnly"
-                                [class.invalid]="!!fieldError(product.id + '.oldPrice')"
-                                placeholder="0.00"
-                                (change)="updateProductPrice(product.id, 'oldPrice', $event)"
-                            />
-                            @if (fieldError(product.id + '.oldPrice'); as message) {
-                                <span class="field-error">{{message}}</span>
-                            }
-                        </label>
-                        <label>
-                            Новая цена, ₴
-                            <input type="number"
-                                min="0"
-                                step="0.01"
-                                [value]="formatPrice(product.newPrice)"
-                                [disabled]="isReadOnly"
-                                [class.invalid]="!!fieldError(product.id + '.newPrice')"
-                                placeholder="0.00"
-                                (change)="updateProductPrice(product.id, 'newPrice', $event)"
-                            />
-                            @if (fieldError(product.id + '.newPrice'); as message) {
-                                <span class="field-error">{{message}}</span>
-                            }
-                        </label>
-                    </div>
-                </article>
-            }
+
 
             @if (!isReadOnly) {
-                <button type="button" class="add-product-button"
+                <button type="button" class="button icon add-product"
                     [disabled]="saving()"
                     (click)="addProduct()"
                 >
-                    Добавить товар
+                    <span iconName="add"></span>
                 </button>
             }
         </section>
@@ -181,59 +190,47 @@
         @if (summary(); as stats) {
             <footer class="summary-panel">
                 <div class="summary-main">
-                    <div class="summary-products">
+                    <!-- <div class="summary-item">
                         <span class="summary-value">{{document()?.products?.length ?? 0}}</span>
                         <span class="summary-label">Товаров</span>
                         @if (stats.productsCount!==document()?.products?.length) {
                             <span class="summary-hint">В расчете: {{stats.productsCount}}</span>
                         }
+                    </div> -->
+                    <div class="summary-item">
+                        <span class="summary-label">Старая</span>
+                        <span class="summary-value">{{formatMoney(stats.oldPriceTotal)}}</span>
                     </div>
-
-                    <div class="summary-difference">
-                        <span class="summary-label">Изменение стоимости</span>
+                    <div class="summary-item">
+                        <span class="summary-label">Новая</span>
+                        <span class="summary-value">{{formatMoney(stats.newPriceTotal)}}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Изменение</span>
                         <span class="summary-value">{{formatMoneyWithSign(stats.differenceTotal)}}</span>
                     </div>
-
-                    <div class="summary-totals">
-                        <div>
-                            <span class="summary-label">Старая стоимость</span>
-                            <span>{{formatMoney(stats.oldPriceTotal)}}</span>
-                        </div>
-                        <div>
-                            <span class="summary-label">Новая стоимость</span>
-                            <span>{{formatMoney(stats.newPriceTotal)}}</span>
-                        </div>
-                    </div>
-
-                    <button type="button" class="summary-toggle"
-                        [attr.aria-expanded]="summaryExpanded()"
-                        aria-controls="summary-details"
-                        (click)="toggleSummary()"
-                    >
-                        {{summaryExpanded() ? 'скрыть подробности' : 'подробнее'}}
-                    </button>
                 </div>
 
                 @if (summaryExpanded()) {
                     <div class="summary-details" id="summary-details">
                         <div class="summary-detail-item">
-                            <span>Товаров в расчете</span>
+                            <small>Товаров в расчете</small>
                             <span>{{stats.productsCount}}</span>
                         </div>
                         <div class="summary-detail-item">
-                            <span>Товаров с повышением цены</span>
+                            <small>Товаров с повышением цены</small>
                             <span>{{stats.increasedCount}}</span>
                         </div>
                         <div class="summary-detail-item">
-                            <span>Товаров со снижением цены</span>
+                            <small>Товаров со снижением цены</small>
                             <span>{{stats.decreasedCount}}</span>
                         </div>
                         <div class="summary-detail-item">
-                            <span>Товаров без изменений</span>
+                            <small>Товаров без изменений</small>
                             <span>{{stats.unchangedCount}}</span>
                         </div>
                         <div class="summary-detail-item">
-                            <span>Общее изменение</span>
+                            <small>Общее изменение</small>
                             <span>{{formatPercentage(stats.percentageTotal)}}%</span>
                         </div>
 
@@ -245,16 +242,33 @@
                     </div>
                 }
 
-                @if (isReadOnly) {
-                    <button type="button" (click)="reopenDocument()">Вернуть в черновик</button>
-                }@else {
-                    <button type="button"
-                        [disabled]="saving()"
-                        (click)="requestCompleteDocument()"
+                <div class="summary-actions">
+                    @if (isReadOnly) {
+                        <button type="button"
+                            class="button secondary"
+                            (click)="reopenDocument()">
+                            Редактировать
+                        </button>
+                    }@else {
+                        <button type="button"
+                            class="button"
+                            [disabled]="saving()"
+                            (click)="requestCompleteDocument()">
+                            Завершить переоценку
+                        </button>
+                    }
+                    <button type="button" class="button icon toggle"
+                        [class.opaque]="!summaryExpanded()"
+                        [attr.aria-expanded]="summaryExpanded()"
+                        aria-controls="summary-details"
+                        (click)="toggleSummary()"
                     >
-                        Завершить переоценку
+                        <span [iconName]="summaryExpanded() ? 'chevron-down' : 'chevron-right'" class="icon"></span>
+                        @if (stats.productsCount < (document()?.products?.length ?? 0)) {
+                            <span class="has-error"></span>
+                        }
                     </button>
-                }
+                </div>
             </footer>
 
             @if (completionDialogOpen()) {
@@ -268,12 +282,14 @@
                         <p id="completion-dialog-description">После завершения документ перейдет в режим просмотра. Вы сможете вернуться к редактированию позднее.</p>
 
                         <div class="dialog-actions">
-                            <button type="button" (click)="cancelCompletion()">Отмена</button>
-                            <button type="button" 
+                            <button type="button" class="button"
                                 [disabled]="saving()"
-                                (click)="confirmCompletion()"
-                            >
+                                (click)="confirmCompletion()">
                                 Завершить
+                            </button>
+                            <button type="button" class="button opaque"
+                                (click)="cancelCompletion()">
+                                Отмена
                             </button>
                         </div>
                     </section>
@@ -291,13 +307,13 @@
                         <p id="delete-dialog-description">Товар будет удален из документа. Это действие нельзя отменить.</p>
 
                         <div class="dialog-actions">
-                            <button type="button" (click)="cancelDeleteProduct()">Отмена</button>
-                            <button type="button" 
+                            <button type="button" class="button secondary warning"
                                 [disabled]="saving()"
                                 (click)="confirmDeleteProduct()"
                             >
                                 Удалить
                             </button>
+                            <button type="button" class="button opaque" (click)="cancelDeleteProduct()">Отмена</button>
                         </div>
                     </section>
                 </div>
@@ -319,7 +335,7 @@
                         }
 
                         <div class="dialog-actions">
-                            <button type="button" (click)="closeValidationDialog()">Закрыть</button>
+                            <button type="button" class="button secondary" (click)="closeValidationDialog()">Закрыть</button>
                         </div>
                     </section>
                 </div>
@@ -344,12 +360,12 @@
                         </p>
 
                         <div class="dialog-actions">
-                            <button type="button" (click)="cancelExit()">
-                                Нет, проверить
+                            <button type="button" class="button" (click)="cancelExit()">
+                                Проверить
                             </button>
 
-                            <button type="button" (click)="confirmExit()">
-                                Да, выйти
+                            <button type="button" class="button secondary warning" (click)="confirmExit()">
+                                Выйти
                             </button>
                         </div>
                     </section>
