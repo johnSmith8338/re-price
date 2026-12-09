@@ -77,8 +77,6 @@ export class DocumentEditor {
       const id = this.route.snapshot.paramMap.get('id');
       if (!id) {
         const document = await this.store.createDocument();
-        console.log('Created document:', document);
-        console.log('Document date:', document.date);
 
         this.document.set(document);
 

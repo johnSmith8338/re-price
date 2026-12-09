@@ -8,6 +8,9 @@ import android.util.Log;
 
 import androidx.activity.result.ActivityResult;
 
+import android.database.Cursor;
+import android.provider.OpenableColumns;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -17,6 +20,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 
 @CapacitorPlugin(name = "SaveFile")
 public class SaveFilePlugin extends Plugin {
@@ -46,8 +52,6 @@ public class SaveFilePlugin extends Plugin {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(mimeType);
         intent.putExtra(Intent.EXTRA_TITLE, fileName);
-
-        Log.d("SaveFile", "Opening save dialog: " + fileName);
 
         startActivityForResult(call, intent, "saveFileResult");
     }
@@ -110,11 +114,106 @@ public class SaveFilePlugin extends Plugin {
 
             call.resolve(response);
 
-            Log.d("SaveFile", "File saved successfully");
-
         } catch (Exception exception) {
             Log.e("SaveFile", "Failed to save file", exception);
             call.reject("Failed to save file", exception);
         }
+    }
+
+    @PluginMethod
+    public void pickFile(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+            "application/json",
+            "application/octet-stream",
+            "text/plain"
+        });
+
+        startActivityForResult(call, intent, "pickFileResult");
+    }
+
+    @ActivityCallback
+    private void pickFileResult(PluginCall call, ActivityResult result) {
+        if (call == null) {
+            return;
+        }
+
+        if (result.getResultCode() != Activity.RESULT_OK) {
+            JSObject response = new JSObject();
+            response.put("canceled", true);
+            call.resolve(response);
+            return;
+        }
+
+        Intent intent = result.getData();
+
+        if (intent == null || intent.getData() == null) {
+            call.reject("Selected file URI is missing");
+            return;
+        }
+
+        Uri fileUri = intent.getData();
+
+        try (
+            InputStream input = getContext()
+                .getContentResolver()
+                .openInputStream(fileUri);
+
+            ByteArrayOutputStream output = new ByteArrayOutputStream()
+        ) {
+            if (input == null) {
+                call.reject("Unable to open selected file");
+                return;
+            }
+
+            byte[] buffer = new byte[8192];
+            int bytesRead;
+
+            while ((bytesRead = input.read(buffer)) != -1) {
+                output.write(buffer, 0, bytesRead);
+            }
+
+            String content = output.toString(StandardCharsets.UTF_8.name());
+
+            JSObject response = new JSObject();
+            response.put("canceled", false);
+            response.put("fileName", getFileName(fileUri));
+            response.put("content", content);
+
+            call.resolve(response);
+
+        } catch (Exception exception) {
+            Log.e("SaveFile", "Failed to read file", exception);
+            call.reject("Failed to read selected file", exception);
+        }
+    }
+
+    private String getFileName(Uri uri) {
+        String fileName = "document.json";
+
+        try (Cursor cursor = getContext()
+            .getContentResolver()
+            .query(uri, null, null, null, null)) {
+
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+
+                if (index >= 0) {
+                    String name = cursor.getString(index);
+
+                    if (name != null && !name.isEmpty()) {
+                        fileName = name;
+                    }
+                }
+            }
+
+        } catch (Exception exception) {
+            Log.w("SaveFile", "Unable to get file name", exception);
+        }
+
+        return fileName;
     }
 }

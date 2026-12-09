@@ -40,6 +40,7 @@
   background-color: hsl(from var(--background) h s l / 0.15);
   backdrop-filter: blur(12px) saturate(1.6);
   inline-size: 100%;
+  padding-block: 0.75rem;
   box-sizing: border-box;
 }
 

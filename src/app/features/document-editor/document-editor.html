@@ -50,8 +50,10 @@
                     <span class="field-error">{{message}}</span>
                 }
             </label>
-            <label  class="input">
+            
+            <label class="input">
                 <span>Дата переоценки</span>
+                <span iconName="calendar" class="icon calendar"></span>
                 <input type="date" name="date"
                     [value]="doc.date"
                     [disabled]="isReadOnly"

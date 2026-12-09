@@ -264,34 +264,75 @@ export class Home {
     if (!file || this.importing()) return;
 
     this.importing.set(true);
-    this.importWarning.set(null);
-    this.pendingImport.set(null);
-    this.importConflict.set(null);
-    this.importedDocument.set(null);
 
     try {
       const document = await this.importSvc.readFile(file);
-
-      const existing = this.store.getDocument(document.id);
-
-      if (!existing) {
-        await this.store.importDocument(document);
-        this.importedDocument.set(document);
-        this.notification.success('Документ успешно импортирован');
-        return;
-      }
-
-      this.pendingImport.set(document);
-      this.importConflict.set(existing);
+      await this.processImportedDocument(document);
 
     } catch (error) {
       console.error('Не удалось импортировать документ', error);
-      this.notification.error('Не удалось импортировать документ');
+
+      const message = error instanceof Error
+        ? error.message
+        : 'Неизвестная ошибка';
+
+      this.notification.error(`Не удалось импортировать документ: ${message}`);
 
     } finally {
       this.importing.set(false);
       input.value = '';
     }
+  }
+
+  async selectAndroidImportFile(): Promise<void> {
+    if (this.importing()) return;
+
+    this.importing.set(true);
+
+    try {
+      const result = await this.fileService.pickAndReadFile();
+
+      if (!result) return;
+
+      const document = this.importSvc.readContent(result.content);
+
+      await this.processImportedDocument(document);
+
+    } catch (error) {
+      console.error('Не удалось импортировать документ', error);
+
+      const message = error instanceof Error
+        ? error.message
+        : 'Неизвестная ошибка';
+
+      this.notification.error(`Не удалось импортировать документ: ${message}`);
+
+    } finally {
+      this.importing.set(false);
+    }
+  }
+
+  private async processImportedDocument(
+    document: RepriceDocument
+  ): Promise<void> {
+    this.importWarning.set(null);
+    this.pendingImport.set(null);
+    this.importConflict.set(null);
+    this.importedDocument.set(null);
+
+    const existing = this.store.getDocument(document.id);
+
+    if (!existing) {
+      await this.store.importDocument(document);
+
+      this.importedDocument.set(document);
+      this.notification.success('Документ успешно импортирован');
+
+      return;
+    }
+
+    this.pendingImport.set(document);
+    this.importConflict.set(existing);
   }
 
   async updateExistingDocument(): Promise<void> {

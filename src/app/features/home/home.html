@@ -8,22 +8,22 @@
     }
 
     <div right class="right-buttons">
-        <label class="button import icon">
-            <span iconName="import"></span>
-            @if (fileService.isAndroid) {
-                <input type="file"
-                    accept="*/*"
-                    [disabled]="importing()"
-                    (change)="selectImportFile($event)"
-                />
-            }@else {
+        @if (fileService.isAndroid) {
+            <button type="button" class="button import icon"
+                [disabled]="importing()"
+                (click)="selectAndroidImportFile()">
+                <span iconName="import"></span>
+            </button>
+        }@else {
+            <label class="button import icon">
+                <span iconName="import"></span>
                 <input type="file"
                     accept=".reprice,.json,application/json"
                     [disabled]="importing()"
                     (change)="selectImportFile($event)"
                 />
-            }
-        </label>
+            </label>
+        }
         <a routerLink="/settings" class="button icon">
             <span iconName="settings"></span>
         </a>

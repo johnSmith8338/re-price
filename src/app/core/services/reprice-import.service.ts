@@ -8,9 +8,42 @@ export class RepriceImportService {
     private readonly supportedFormatVersion = 1;
     private readonly supportedDocumentVersion = 1;
 
+    // async readFile(file: File): Promise<RepriceDocument> {
+    //     const content = await file.text();
+
+    //     let parsed: unknown;
+
+    //     try {
+    //         parsed = JSON.parse(content);
+    //     } catch {
+    //         throw new Error('Файл содержит некорректный JSON');
+    //     }
+
+    //     if (!this.isRecord(parsed)) throw new Error('Некорректная структура файла');
+
+    //     if (parsed['format'] !== 'reprice') throw new Error('Неизвестный формат файла');
+
+    //     if (parsed['formatVersion'] !== this.supportedFormatVersion) throw new Error('Версия формата файла не поддерживается');
+
+    //     if (!this.isValidTimestamp(parsed['exportedAt'])) throw new Error('Некорректная дата экспорта');
+
+    //     const document = parsed['document'];
+
+    //     if (!this.isValidDocument(document)) throw new Error('Данные документа повреждены или имеют неверный формат');
+
+    //     return structuredClone(document);
+    // }
     async readFile(file: File): Promise<RepriceDocument> {
         const content = await file.text();
 
+        if (!content) {
+            throw new Error('Файл пустой');
+        }
+
+        return this.readContent(content);
+    }
+
+    readContent(content: string): RepriceDocument {
         let parsed: unknown;
 
         try {
@@ -19,17 +52,27 @@ export class RepriceImportService {
             throw new Error('Файл содержит некорректный JSON');
         }
 
-        if (!this.isRecord(parsed)) throw new Error('Некорректная структура файла');
+        if (!this.isRecord(parsed)) {
+            throw new Error('Некорректная структура файла');
+        }
 
-        if (parsed['format'] !== 'reprice') throw new Error('Неизвестный формат файла');
+        if (parsed['format'] !== 'reprice') {
+            throw new Error('Неизвестный формат файла');
+        }
 
-        if (parsed['formatVersion'] !== this.supportedFormatVersion) throw new Error('Версия формата файла не поддерживается');
+        if (parsed['formatVersion'] !== this.supportedFormatVersion) {
+            throw new Error('Версия формата файла не поддерживается');
+        }
 
-        if (!this.isValidTimestamp(parsed['exportedAt'])) throw new Error('Некорректная дата экспорта');
+        if (!this.isValidTimestamp(parsed['exportedAt'])) {
+            throw new Error('Некорректная дата экспорта');
+        }
 
         const document = parsed['document'];
 
-        if (!this.isValidDocument(document)) throw new Error('Данные документа повреждены или имеют неверный формат');
+        if (!this.isValidDocument(document)) {
+            throw new Error('Данные документа повреждены или имеют неверный формат');
+        }
 
         return structuredClone(document);
     }

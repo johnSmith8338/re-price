@@ -8,6 +8,7 @@
     background-color: var(--primary-soft);
     border-radius: 52px;
     corner-shape: squircle;
+    grid-area: 1/3;
 }
 
 .content-section {
@@ -132,6 +133,7 @@
     border-radius: 12px;
     background-color: hsl(from var(--background) h s l / 0.15);
     backdrop-filter: blur(12px) saturate(1.6);
+    padding-block: 0.75rem;
 
     button {
         inline-size: 100%;

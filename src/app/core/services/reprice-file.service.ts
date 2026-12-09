@@ -17,6 +17,12 @@ interface SaveFilePlugin {
     }): Promise<{
         canceled: boolean;
     }>;
+
+    pickFile(): Promise<{
+        canceled: boolean;
+        fileName?: string;
+        content?: string;
+    }>;
 }
 
 const SaveFile = registerPlugin<SaveFilePlugin>('SaveFile');
@@ -147,5 +153,25 @@ export class RepriceFileService {
 
     get isAndroid(): boolean {
         return Capacitor.getPlatform() === 'android';
+    }
+
+    async pickAndReadFile(): Promise<{
+        fileName: string;
+        content: string;
+    } | null> {
+        const result = await SaveFile.pickFile();
+
+        if (result.canceled) {
+            return null;
+        }
+
+        if (typeof result.content !== 'string') {
+            throw new Error('Не удалось прочитать выбранный файл');
+        }
+
+        return {
+            fileName: result.fileName ?? 'document.json',
+            content: result.content
+        };
     }
 }
