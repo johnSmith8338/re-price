@@ -15,11 +15,12 @@
                 <h3>Тема оформления</h3>
                 <p>Выберите внешний вид приложения</p>
             </div>
-            <select [value]="settings().theme" (change)="onThemeChange($event)">
-                <option value="system">Системная</option>
-                <option value="light">Светлая</option>
-                <option value="dark">Тёмная</option>
-            </select>
+            <app-select
+                [options]="themeOptions"
+                [value]="settings().theme"
+                label="Тема оформления"
+                (valueChange)="onThemeChange($event)"
+            />
         </div>
     </section>
 
@@ -29,10 +30,12 @@
                 <h3>Формат даты</h3>
                 <p>Формат отображения дат в приложении</p>
             </div>
-            <select [value]="settings().dateFormat" (change)="onDateFormatChange($event)">
-                <option value="dd.MM.yyyy">24.11.2026</option>
-                <option value="yyyy-MM-dd">2026-11-24</option>
-            </select>
+            <app-select
+                [options]="dateFormatOptions"
+                [value]="settings().dateFormat"
+                label="Формат даты"
+                (valueChange)="onDateFormatChange($event)"
+            />
         </div>
     </section>
 
@@ -153,14 +156,12 @@
                         @if (restorePlan();as plan) {
                             <div class="restore-details">
                                 <h3>Способ восстановления</h3>
-                                <select 
+                                <app-select
+                                    [options]="restoreStrategyOptions"
                                     [value]="restoreStrategy()"
-                                    (change)="onRestoreStrategyChange($event)"
-                                >
-                                    <option value="skip-existing">Пропустить существующие</option>
-                                    <option value="replace-existing">Заменить существующие</option>
-                                    <option value="copy-all">Импортировать как копии</option>
-                                </select>
+                                    label="Способ восстановления"
+                                    (valueChange)="onRestoreStrategyChange($event)"
+                                />
                                 @if (plan.documents.length===0) {
                                     <p class="field-error">Нет документов для восстановления с выбранной стратегией</p>
                                 }
@@ -206,7 +207,7 @@
                 <p>Тема, формат даты и подтверждения удаления</p>
             </div>
             <button type="button" class="button secondary warning"
-                (click)="resetSettings()">
+                (click)="requestResetSettings()">
                 Сбросить
             </button>
         </div>
@@ -226,4 +227,26 @@
             <p>{{appPlatform}}</p>
         </div>
     </section>
+
+    @if (resetDialogOpen()) {
+        <div class="backdrop">
+            <section class="dialog" role="dialog"
+                aria-modal="true"
+                aria-labelledby="reset-dialog-title"
+                aria-describedby="reset-dialog-description">
+                <h2 id="reset-dialog-title">Сбросить настройки?</h2>
+                <p id="reset-dialog-description">Все настройки будут восстановлены до значений по умолчанию: тема оформления, формат даты и подтверждение удаления</p>
+                <div class="dialog-actions">
+                    <button type="button" class="button secondary warning"
+                        (click)="confirmResetSettings()">
+                        Сбросить
+                    </button>
+                    <button type="button" class="button opaque"
+                        (click)="cancelResetSettings()">
+                        Отмена
+                    </button>
+                </div>
+            </section>
+        </div>
+    }
 </main>

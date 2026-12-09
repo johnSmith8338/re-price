@@ -172,8 +172,8 @@ export class DocumentEditor {
     this.enqueueOperation(
       document => this.store.addProduct(document.id),
       false,
-      'Товар добавлен',
-      'Не удалось добавить товар'
+      // 'Товар добавлен',
+      // 'Не удалось добавить товар'
     );
   }
 
@@ -226,7 +226,7 @@ export class DocumentEditor {
         );
 
         this.document.set(completedDocument);
-        this.notification.success('Переоценка завершена');
+        // this.notification.success('Переоценка завершена');
       } catch (error) {
         this.error.set(this.getErrorMessage(error));
         this.notification.error('Не удалось завершить переоценку');

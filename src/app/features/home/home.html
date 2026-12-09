@@ -171,16 +171,19 @@
                 aria-describedby="outdated-import-description"
             >
                 <h3 id="outdated-import-title">Импорт более старой версии</h3>
-                <p id="outdated-import-description">Импортируемая версия документа «{{pendingImport()?.revision}}» старее текущей {{importConflict()?.revision}}</p>
-                <p>Обновление может привести к потере более новых изменений. Продолжить?</p>
+                <p id="outdated-import-description">Импортируемая версия документа «{{pendingImport()?.name}}» имеет ревизию {{pendingImport()?.revision}}, а текущая версия документа имеет ревизию {{importConflict()?.revision}}</p>
+                <p>Замена приведёт к потере изменений, сохранённых в более новой версии. Продолжить?</p>
 
                 <div class="dialog-actions">
-                    <button type="button" (click)="cancelOutdatedImport()">Отмена</button>
-                    <button type="button"
+                    <button type="button" class="button"
                         [disabled]="importing()"
                         (click)="confirmOutdatedImport()"
                     >
                         Продолжить
+                    </button>
+                    <button type="button" class="button opaque"
+                        (click)="cancelOutdatedImport()">
+                        Отмена
                     </button>
                 </div>
             </section>
@@ -189,50 +192,52 @@
 
     @if (pendingImport(); as imported) {
         @if (importConflict(); as existing) {
-            <div class="backdrop">
-                <section class="dialog" role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="import-conflict-title"
-                    aria-describedby="import-conflict-description"
-                >
-                    <div class="import-conflict-header">
-                        <h3 id="import-conflict-title">Документ уже существует</h3>
-                        <p id="import-conflict-description">Документ с таким идентификатором уже есть в приложении</p>
-                    </div>
-                    <div class="import-document-info">
-                        <h3>Текущий документ</h3>
-                        <p>{{existing.name}}</p>
-                        <p>Документов: <b>{{existing.revision}}</b></p>
-                    </div>
-                    <div class="import-document-info">
-                        <h3>Импортируемый документ</h3>
-                        <p>{{imported.name}}</p>
-                        <p>Документов: <b>{{imported.revision}}</b></p>
-                    </div>
-                    
-                    <div class="dialog-actions">
-                        <p>Выберите действие:</p>
-                        <button type="button" class="button"
-                            [disabled]="importing()"
-                            (click)="updateExistingDocument()"
-                        >
-                            Обновить существующий
-                        </button>
-                        <button type="button" class="button secondary"
-                            [disabled]="importing()"
-                            (click)="importAsCopy()"
-                        >
-                            Импортировать как копию
-                        </button>
-                        <button type="button" class="button secondary"
-                            [disabled]="importing()"
-                            (click)="cancelImport()"
-                        >
-                            Отмена
-                        </button>
-                    </div>
-                </section>
-            </div>
+            @if (!outdatedImportDialogOpen()) {
+                <div class="backdrop">
+                    <section class="dialog" role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="import-conflict-title"
+                        aria-describedby="import-conflict-description"
+                    >
+                        <div class="import-conflict-header">
+                            <h3 id="import-conflict-title">Документ уже существует</h3>
+                            <p id="import-conflict-description">Документ с таким идентификатором уже есть в приложении</p>
+                        </div>
+                        <div class="import-document-info">
+                            <h3>Текущий документ</h3>
+                            <p>{{existing.name}}</p>
+                            <p>Ревизия: <b>{{existing.revision}}</b></p>
+                        </div>
+                        <div class="import-document-info">
+                            <h3>Импортируемый документ</h3>
+                            <p>{{imported.name}}</p>
+                            <p>Ревизия: <b>{{imported.revision}}</b></p>
+                        </div>
+                        
+                        <div class="dialog-actions">
+                            <p>Выберите действие:</p>
+                            <button type="button" class="button"
+                                [disabled]="importing()"
+                                (click)="updateExistingDocument()"
+                            >
+                                Обновить существующий
+                            </button>
+                            <button type="button" class="button secondary"
+                                [disabled]="importing()"
+                                (click)="importAsCopy()"
+                            >
+                                Импортировать как копию
+                            </button>
+                            <button type="button" class="button opaque"
+                                [disabled]="importing()"
+                                (click)="cancelImport()"
+                            >
+                                Отмена
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            }
         }
     }
 

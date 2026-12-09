@@ -10,10 +10,11 @@ import { Router } from '@angular/router';
 import { APP_INFO } from '../../core/config/app-info';
 import { Header } from '../../shared/components/header/header';
 import { SvgIcon } from '../../shared/directives/svg-icon';
+import { SelectOption, Select } from '../../shared/components/select/select';
 
 @Component({
   selector: 'app-settings',
-  imports: [BottomSheet, Header, SvgIcon],
+  imports: [BottomSheet, Header, SvgIcon, Select],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +35,7 @@ export class Settings {
 
   readonly backupPreviewOpen = signal(false);
   readonly restoreConfirmationOpen = signal(false);
+  readonly resetDialogOpen = signal(false);
 
   readonly appInfo = APP_INFO;
   readonly appPlatform = Capacitor.getPlatform() === 'android' ? 'Android' : 'Web';
@@ -84,7 +86,7 @@ export class Settings {
       this.restoreStrategy.set('skip-existing');
       this.backupPreviewOpen.set(true);
 
-      this.notification.success('Резервная копия успешно проверена');
+      // this.notification.success('Резервная копия успешно проверена');
     } catch (error) {
       console.error('Ошибка чтения резервной копии', error);
 
@@ -106,24 +108,16 @@ export class Settings {
     this.restoreStrategy.set('skip-existing');
   }
 
-  onThemeChange(event: Event) {
-    const value = (event.target as HTMLSelectElement).value;
-
-    if (this.isTheme(value)) {
-      this.settingsSvc.updateSettings({
-        theme: value
-      })
-    }
+  onThemeChange(value: string) {
+    this.settingsSvc.updateSettings({
+      theme: value as RepriceTheme
+    })
   }
 
-  onDateFormatChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-
-    if (this.isDateFormat(value)) {
-      this.settingsSvc.updateSettings({
-        dateFormat: value
-      });
-    }
+  onDateFormatChange(value: string) {
+    this.settingsSvc.updateSettings({
+      dateFormat: value as RepriceDateFormat
+    })
   }
 
   onConfirmBeforeDeleteChange(event: Event): void {
@@ -134,8 +128,17 @@ export class Settings {
     });
   }
 
-  resetSettings() {
+  requestResetSettings(): void {
+    this.resetDialogOpen.set(true);
+  }
+
+  confirmResetSettings(): void {
     this.settingsSvc.resetSettings();
+    this.resetDialogOpen.set(false);
+  }
+
+  cancelResetSettings(): void {
+    this.resetDialogOpen.set(false);
   }
 
   private isTheme(value: string): value is RepriceTheme {
@@ -170,10 +173,8 @@ export class Settings {
     }
   }
 
-  onRestoreStrategyChange(event: Event) {
-    const value = (event.target as HTMLSelectElement).value;
-
-    if (value === 'skip-existing' || value === 'replace-existing' || value === 'copy-all') this.restoreStrategy.set(value);
+  onRestoreStrategyChange(value: string) {
+    this.restoreStrategy.set(value as RepriceRestoreStategy);
   }
 
   async restoreBackup(): Promise<void> {
@@ -196,13 +197,13 @@ export class Settings {
         strategy
       );
 
-      this.notification.success(
-        `Восстановление завершено. ` +
-        `Добавлено: ${result.newCount}, ` +
-        `заменено: ${result.replacedCount}, ` +
-        `пропущено: ${result.skippedCount}, ` +
-        `копий: ${result.copiedCount}`
-      );
+      // this.notification.success(
+      //   `Восстановление завершено. ` +
+      //   `Добавлено: ${result.newCount}, ` +
+      //   `заменено: ${result.replacedCount}, ` +
+      //   `пропущено: ${result.skippedCount}, ` +
+      //   `копий: ${result.copiedCount}`
+      // );
 
       this.clearBackupPreview();
 
@@ -240,4 +241,21 @@ export class Settings {
 
     this.clearBackupPreview();
   }
+
+  readonly themeOptions: readonly SelectOption[] = [
+    { value: 'system', label: 'Системная' },
+    { value: 'light', label: 'Светлая' },
+    { value: 'dark', label: 'Тёмная' }
+  ];
+
+  readonly dateFormatOptions: readonly SelectOption[] = [
+    { value: 'dd.MM.yyyy', label: '24.11.2026' },
+    { value: 'yyyy-MM-dd', label: '2026-11-24' }
+  ];
+
+  readonly restoreStrategyOptions: readonly SelectOption[] = [
+    { value: 'skip-existing', label: 'Пропустить существующие' },
+    { value: 'replace-existing', label: 'Заменить существующие' },
+    { value: 'copy-all', label: 'Импортировать как копии' }
+  ];
 }

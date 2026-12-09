@@ -161,7 +161,7 @@ export class Home {
 
     try {
       const document = await this.store.createDocument();
-      this.notification.success('Документ успешно создан');
+      // this.notification.success('Документ успешно создан');
       await this.router.navigate(['/documents', document.id]);
     } catch (error) {
       console.error('Не удалось создать документ', error);
@@ -407,7 +407,7 @@ export class Home {
         `reprice_${document.date}.png`
       )
 
-      if (exported) this.notification.success('PNG-отчёт подготовлен к передаче');
+      // if (exported) this.notification.success('PNG-отчёт подготовлен к передаче');
 
     } catch (error) {
       console.error('Failed to export PNG report:', error);

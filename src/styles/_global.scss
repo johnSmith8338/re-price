@@ -133,6 +133,7 @@ span[iconName],
 .input {
     display: grid;
     gap: 2px;
+    align-content: start;
 
     span {
         font-size: 0.8rem;

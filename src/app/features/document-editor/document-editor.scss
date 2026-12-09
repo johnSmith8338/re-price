@@ -119,14 +119,15 @@
 
 .summary-panel {
     position: fixed;
-    inset-inline: 0;
-    inset-block: auto 0;
+    inset-inline: 8px;
+    inset-block: auto 8px;
     display: grid;
     gap: 0.75rem;
-    background-color: var(--surface);
-    border-radius: 16px 16px 0 0;
     padding: 0.75rem;
-    box-shadow: 0px -4px 24px hsl(from var(--overlay) h s l / 0.4);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: hsl(from var(--background) h s l / 0.15);
+    backdrop-filter: blur(12px) saturate(1.6);
 }
 
 .summary-main {
